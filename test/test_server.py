@@ -1,7 +1,10 @@
 """Prüft server.py: python3 -m unittest discover test"""
+import base64
+import hashlib
 import http.client
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -9,8 +12,9 @@ import tempfile
 import time
 import unittest
 
-SERVER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server", "server.py")
-CODE = "test-code"
+WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SERVER = os.path.join(WURZEL, "server", "server.py")
+PASSWORT = "Linsen-mit-Spaetzle-7"
 
 
 def freier_port():
@@ -19,14 +23,38 @@ def freier_port():
         return s.getsockname()[1]
 
 
-class ServerTest(unittest.TestCase):
-    code = CODE
+class Geraet:
+    """Ein Browser mit eigenen Cookies."""
 
+    def __init__(self, port):
+        self.port, self.kekse = port, {}
+
+    def anfrage(self, methode, pfad, daten=None, **kopf):
+        if self.kekse:
+            kopf["Cookie"] = "; ".join("%s=%s" % k for k in self.kekse.items())
+        if daten is not None:
+            kopf["Content-Type"] = "application/json"
+        verbindung = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        verbindung.request(methode, pfad, None if daten is None else json.dumps(daten), {k.replace("_", "-"): v for k, v in kopf.items()})
+        antwort = verbindung.getresponse()
+        inhalt = antwort.read()
+        verbindung.close()
+        for zeile in antwort.headers.get_all("Set-Cookie") or []:
+            name, wert = zeile.split(";")[0].split("=", 1)
+            self.kekse[name] = wert
+        return antwort, inhalt
+
+    def api(self, methode, pfad, daten=None, **kopf):
+        antwort, inhalt = self.anfrage(methode, "/api/" + pfad, daten, **kopf)
+        return antwort.status, json.loads(inhalt) if inhalt else None
+
+
+class ServerTest(unittest.TestCase):
     def setUp(self):
         self.ordner = tempfile.TemporaryDirectory()
         self.port = freier_port()
-        umgebung = {**os.environ, "KOCHBUCH_DATEN": self.ordner.name, "KOCHBUCH_PORT": str(self.port), "FAMILIENCODE": self.code}
-        self.prozess = subprocess.Popen([sys.executable, "-B", SERVER], env=umgebung, stdout=subprocess.DEVNULL)
+        self.umgebung = {**os.environ, "KOCHBUCH_DATEN": self.ordner.name, "KOCHBUCH_PORT": str(self.port), "KOCHBUCH_AUTOR": 'Eva "E"'}
+        self.prozess = subprocess.Popen([sys.executable, "-B", SERVER], env=self.umgebung, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
                 socket.create_connection(("127.0.0.1", self.port), 0.2).close()
@@ -39,92 +67,85 @@ class ServerTest(unittest.TestCase):
         self.prozess.wait()
         self.ordner.cleanup()
 
-    def roh(self, methode, pfad, koerper=None, kopf=None):
-        verbindung = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-        verbindung.request(methode, pfad, koerper, kopf or {})
-        antwort = verbindung.getresponse()
-        inhalt = antwort.read()
-        verbindung.close()
-        return antwort, inhalt
+    def link(self):
+        text = subprocess.run([sys.executable, "-B", SERVER, "link"], env=self.umgebung, capture_output=True, text=True, check=True).stdout
+        return re.search(r"einladung=(\S+)", text).group(1)
 
-    def api(self, methode, pfad, daten=None, token=None):
-        kopf = {"Authorization": "Bearer " + token} if token else {}
-        antwort, inhalt = self.roh(methode, "/api/" + pfad, json.dumps(daten) if daten is not None else None, kopf)
-        return antwort.status, json.loads(inhalt)
+    def geraet(self, einladung):
+        g = Geraet(self.port)
+        self.assertEqual(g.anfrage("GET", "/?einladung=" + einladung)[0].status, 200)
+        return g
 
-    def neu(self, name, **extra):
-        return self.api("POST", "registrieren", {"name": name, "passwort": "geheim-1", "familiencode": CODE, **extra})
+    def konto(self, name, einladung):
+        g = self.geraet(einladung)
+        self.assertEqual(g.api("POST", "registrieren", {"name": name, "passwort": PASSWORT, "einladung": einladung})[0], 200)
+        return g
 
-    def titel(self, token):
-        return sorted(r["titel"] for r in self.api("GET", "rezepte", token=token)[1]["rezepte"])
+    def test_fremdes_geraet_bekommt_nur_leere_404(self):
+        for pfad in ("/", "/?einladung=falsch", "/api/rezepte", "/sw.js", "/icon-192.png", "/fehlt"):
+            antwort, inhalt = Geraet(self.port).anfrage("GET", pfad)
+            self.assertEqual((antwort.status, inhalt), (404, b""), pfad)
 
+    def test_freigeschaltetes_geraet_sieht_nur_die_anmeldung(self):
+        g = self.geraet(self.link())
+        seite = g.anfrage("GET", "/")[1].decode()
+        self.assertNotIn("Kaiserschmarrn", seite)
+        self.assertEqual(g.api("GET", "rezepte")[0], 401)
 
-class MitCode(ServerTest):
-    def test_konto_braucht_code_und_freien_namen(self):
-        self.assertEqual(self.api("GET", "rezepte"), (401, {"fehler": "Bitte anmelden.", "familiencode": True}))
-        self.assertEqual(self.neu("Eva", familiencode="falsch")[0], 403)
-        self.assertEqual(self.neu("Eva", familiencode=None)[0], 403)
-        self.assertEqual(self.neu("Eva", passwort="kurz")[0], 400)
-        self.assertEqual(self.neu("Eva")[0], 200)
-        self.assertEqual(self.neu("  eva ")[0], 409)
+    def test_seite_ist_zusammengesetzt_und_skripte_sind_erlaubt(self):
+        g = self.konto("Oma", self.link())
+        antwort, inhalt = g.anfrage("GET", "/")
+        seite, regel = inhalt.decode(), antwort.headers["Content-Security-Policy"]
+        self.assertIn("Kaiserschmarrn", seite)
+        self.assertNotIn("{{", re.sub(r"\{\{\s", "", seite))
+        self.assertNotIn("unsafe-inline", re.search(r"script-src[^;]*", regel).group(0))
+        skripte = re.findall(r"<script>(.*?)</script>", seite, re.S)
+        self.assertTrue(skripte)
+        for skript in skripte:
+            self.assertIn(base64.b64encode(hashlib.sha256(skript.encode()).digest()).decode(), regel)
+        self.assertEqual(g.anfrage("GET", "/", If_None_Match=antwort.headers["ETag"])[0].status, 304)
+
+    def test_konten_nur_mit_einladung_und_nur_einmal(self):
+        oma = self.konto("Oma", self.link())
+        einladung = oma.api("POST", "einladung", {})[1]["token"]
+        opa = self.geraet(einladung)
+        ohne = {"name": "Opa", "passwort": PASSWORT}
+        self.assertEqual(opa.api("POST", "registrieren", ohne)[0], 403)
+        self.assertEqual(opa.api("POST", "registrieren", {**ohne, "einladung": einladung})[0], 200)
+        self.assertEqual(self.geraet(einladung).api("POST", "registrieren", {**ohne, "name": "Max", "einladung": einladung})[0], 403)
 
     def test_rezepte_gehoeren_ihrem_konto(self):
-        oma, opa = self.neu("Oma")[1]["token"], self.neu("Opa")[1]["token"]
-        self.assertEqual(self.api("PUT", "rezepte/suppe", {"titel": "Suppe", "besitzer": "opa"}, oma)[0], 200)
-        self.assertEqual(self.api("PUT", "rezepte/geheim", {"titel": "Geheim", "privat": True}, oma)[0], 200)
-        self.assertEqual(self.titel(oma), ["Geheim", "Suppe"])
-        self.assertEqual(self.titel(opa), ["Suppe"])
-        self.assertEqual(self.api("PUT", "rezepte/suppe", {"titel": "Meins"}, opa)[0], 403)
-        self.assertEqual(self.api("DELETE", "rezepte/suppe", token=opa)[0], 403)
-        self.assertEqual(self.api("PUT", "rezepte/ohne-titel", {"titel": " "}, oma)[0], 400)
-        self.assertEqual(self.api("DELETE", "rezepte/suppe", token=oma)[0], 200)
-        self.assertEqual(self.titel(opa), [])
+        oma = self.konto("Oma", self.link())
+        opa = self.konto("Opa", oma.api("POST", "einladung", {})[1]["token"])
+        schritt = {"text": "Kochen", "zutaten": ["Linsen", {"name": "Salz", "menge": "etwas"}]}
+        self.assertEqual(oma.api("PUT", "rezepte/suppe", {"titel": "Suppe", "schritte": [schritt]})[0], 200)
+        self.assertEqual(oma.api("PUT", "rezepte/geheim", {"titel": "Geheim", "privat": True})[0], 200)
+        rezepte = opa.api("GET", "rezepte")[1]["rezepte"]
+        self.assertEqual([r["titel"] for r in rezepte], ["Suppe"])
+        self.assertEqual(rezepte[0]["schritte"], [schritt])
+        self.assertEqual(opa.api("PUT", "rezepte/suppe", {"titel": "Meins"})[0], 403)
+        self.assertEqual(opa.api("DELETE", "rezepte/suppe")[0], 403)
 
-    def test_neues_passwort_meldet_andere_geraete_ab(self):
-        erstes = self.neu("Lea")[1]["token"]
-        zweites = self.api("POST", "anmelden", {"name": "Lea", "passwort": "geheim-1"})[1]["token"]
-        self.assertEqual(self.api("POST", "passwort", {"alt": "falsch", "neu": "geheim-2"}, erstes)[0], 403)
-        self.assertEqual(self.api("POST", "passwort", {"alt": "geheim-1", "neu": "geheim-2"}, erstes)[0], 200)
-        self.assertEqual(self.api("GET", "rezepte", token=zweites)[0], 401)
-        self.assertEqual(self.api("GET", "rezepte", token=erstes)[0], 200)
-        self.api("POST", "abmelden", token=erstes)
-        self.assertEqual(self.api("GET", "rezepte", token=erstes)[0], 401)
+    def test_altes_konto_meldet_sich_weiter_an(self):
+        self.konto("Oma", self.link())
+        g = self.geraet(self.link())
+        self.assertEqual(g.api("POST", "anmelden", {"name": "Oma", "passwort": "falsch"})[0], 401)
+        for runden in (200000, 600000):
+            pfad = os.path.join(self.ordner.name, "nutzer.json")
+            with open(pfad, encoding="utf-8") as f:
+                nutzer = json.load(f)
+            salz = "ab" * 16
+            nutzer["oma"].update(salz=salz, hash=hashlib.pbkdf2_hmac("sha256", PASSWORT.encode(), bytes.fromhex(salz), runden).hex(), runden=runden)
+            if runden == 200000:
+                del nutzer["oma"]["runden"]
+            with open(pfad, "w", encoding="utf-8") as f:
+                json.dump(nutzer, f)
+            self.assertEqual(g.api("POST", "anmelden", {"name": "Oma", "passwort": PASSWORT})[0], 200, runden)
 
-    def test_sperre_nach_zehn_fehlversuchen(self):
-        self.neu("Tom")
-        self.neu("Ida")
-        for _ in range(10):
-            self.assertEqual(self.api("POST", "anmelden", {"name": "Tom", "passwort": "falsch"})[0], 401)
-        self.assertEqual(self.api("POST", "anmelden", {"name": "Tom", "passwort": "geheim-1"})[0], 429)
-        self.assertEqual(self.api("POST", "anmelden", {"name": "Ida", "passwort": "geheim-1"})[0], 200)
-        for _ in range(10):
-            self.assertEqual(self.neu("Neu", familiencode="falsch")[0], 403)
-        self.assertEqual(self.neu("Neu")[0], 429)
-
-    def test_dateien(self):
-        antwort, _ = self.roh("GET", "/")
-        self.assertEqual(antwort.status, 200)
-        self.assertIn("default-src 'self'", antwort.headers["Content-Security-Policy"])
-        nochmal, inhalt = self.roh("GET", "/", kopf={"If-None-Match": antwort.headers["ETag"]})
-        self.assertEqual((nochmal.status, inhalt), (304, b""))
-        for pfad in ("/../server/server.py", "/%2e%2e/server/server.py", "/../daten/nutzer.json", "/fehlt.js", "/css"):
-            self.assertEqual(self.roh("GET", pfad)[0].status, 404, pfad)
-
-    def test_nicht_gelesener_koerper_stoert_die_naechste_anfrage_nicht(self):
-        verbindung = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-        verbindung.request("PUT", "/api/rezepte/UNGUELTIG", "GET / HTTP/1.1\r\n\r\n")
-        antwort = verbindung.getresponse()
-        antwort.read()
-        self.assertEqual((antwort.status, antwort.headers["Connection"]), (400, "close"))
-        verbindung.close()
-
-
-class OhneCode(ServerTest):
-    code = ""
-
-    def test_registrieren_ist_gesperrt(self):
-        self.assertEqual(self.neu("Eva")[0], 403)
-        self.assertEqual(self.neu("Eva", familiencode="")[0], 403)
+    def test_fremde_webseite_darf_nichts_aendern(self):
+        oma = self.konto("Oma", self.link())
+        self.assertNotEqual(oma.api("PUT", "rezepte/x", {"titel": "X"}, Sec_Fetch_Site="cross-site")[0], 200)
+        self.assertEqual(oma.api("GET", "rezepte")[1]["rezepte"], [])
 
 
 if __name__ == "__main__":

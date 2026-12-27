@@ -1,0 +1,14 @@
+/* ---------- Gezeichnete Bilder für Rezepte ohne Foto ---------- */
+.motiv {
+  display: block; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 1.7px; stroke-linecap: round; stroke-linejoin: round;
+}
+.motiv * { vector-effect: non-scaling-stroke; }
+.motiv .f { fill: currentColor; fill-opacity: 0.13; }
+.monogramm .motiv { width: 60%; height: 60%; }
+.galerie .monogramm .motiv { width: auto; height: 62%; aspect-ratio: 1; stroke-width: 2.1px; transition: transform 0.6s ease; }
+.titelbild .initial .motiv { width: 108px; height: 108px; stroke-width: 2px; }
+@media screen and (hover: hover) { .galerie .karte:hover .monogramm .motiv { transform: scale(1.06); } }
+@media (max-width: 520px) { .titelbild .initial .motiv { width: 78px; height: 78px; } }
+.titelbild .initial { color: var(--kat-ink); line-height: 0; }
+

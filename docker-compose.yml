@@ -3,15 +3,26 @@ services:
     image: python:3.12-alpine
     restart: unless-stopped
     working_dir: /app
-    command: python -B server/server.py
+    command: python server/server.py
     environment:
       - KOCHBUCH_DATEN=/daten
       - KOCHBUCH_PORT=8090
-      - FAMILIENCODE=${FAMILIENCODE:?Bitte zuerst die Datei .env anlegen, siehe README}
-      - KOCHBUCH_PROXY=${KOCHBUCH_PROXY:-0}
+      - KOCHBUCH_AUTOR=${KOCHBUCH_AUTOR:-}
+      - PYTHONDONTWRITEBYTECODE=1
     volumes:
-      - ./public:/app/public:ro
       - ./server:/app/server:ro
+      - ./seite:/app/seite:ro
       - ${KOCHBUCH_ORDNER:-./daten}:/daten
     ports:
       - "${KOCHBUCH_ADRESSE:-0.0.0.0}:${KOCHBUCH_PORT:-8090}:8090"
+    # Absicherung: Der Container darf nur in /daten und /tmp schreiben und
+    # bekommt keine besonderen Rechte.
+    read_only: true
+    # Als normaler Nutzer laufen (nicht root). Der Datenordner muss diesem Nutzer gehören.
+    user: "${KOCHBUCH_NUTZER:-1000:1000}"
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

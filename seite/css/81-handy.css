@@ -1,0 +1,8 @@
+/* ---------- Flüssiger auf Handys ---------- */
+.hintergrund canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hintergrund.gemalt .orb { display: none; }
+@media screen {
+  .galerie .karten li { content-visibility: auto; contain-intrinsic-size: auto 340px; }
+  .karten li:nth-child(n+9) { animation: none; }
+}
+

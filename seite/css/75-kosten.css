@@ -1,0 +1,61 @@
+/* ---------- Kostenschätzung in der Einkaufsliste: Summe und Kassenzettel ---------- */
+.kosten .einstellung { margin-top: 12px; }
+.kosten-summe {
+  margin-top: 18px;
+  display: flex; align-items: baseline; gap: 10px;
+  font-family: var(--font-serif); font-size: clamp(46px, 11vw, 64px); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.kosten-summe small { font-family: var(--font-sans); font-size: 15px; color: var(--muted); }
+.kosten-neben { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 60ch; }
+.kosten > .feld-hinweis { margin-top: 14px; max-width: 64ch; }
+.bon { margin-top: 16px; border-top: 1px dashed var(--line-strong); border-bottom: 1px dashed var(--line-strong); }
+.bon summary {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 2px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; list-style: none;
+  border-radius: 8px;
+}
+.bon summary::-webkit-details-marker { display: none; }
+.bon summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bon summary .zahl {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 999px; background: var(--surface-2); color: var(--muted);
+  font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.bon summary::after {
+  content: ""; margin-left: auto; margin-right: 4px;
+  width: 8px; height: 8px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.bon[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.bon-liste { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+.bon-liste li {
+  display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 10px; align-items: baseline;
+  padding: 9px 2px;
+  border-top: 1px dashed var(--line);
+  font-size: 15px; line-height: 1.4;
+}
+.bon-zahl { color: var(--muted); white-space: nowrap; }
+.bon-name { min-width: 0; overflow-wrap: anywhere; }
+.bon-name small { font-size: 13px; color: var(--muted); margin-left: 4px; }
+.bon-preis { text-align: right; white-space: nowrap; }
+.bon-liste li.bon-gesamt { border-top: 1px solid var(--ink); font-weight: 700; padding-top: 12px; }
+.bon-eingabe { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+.bon-eingabe input {
+  width: 5.4em; padding: 7px 9px;
+  border-radius: 10px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums;
+}
+.bon-eingabe input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.bon > .feld-hinweis { padding: 10px 2px 0; }
+.bon > .formular-knoepfe { padding: 14px 0 16px; }
+@media (max-width: 520px) {
+  .kosten .einstellung .segment { flex: 1 1 100%; }
+}
+@media print { .kosten .einstellung, .bon > .formular-knoepfe { display: none !important; } }
+

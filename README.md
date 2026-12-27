@@ -1,31 +1,36 @@
 # Mein Kochbuch
 
-Ein Kochbuch für die Familie, mit Konten, eigenen Rezepten, Einkaufsliste und einem Kochmodus mit Timern. Es läuft als einzelner Docker-Container auf einem kleinen Server. Es gibt keine Datenbank, keinen Build-Schritt und keine Abhängigkeiten außer Python.
+Ein Kochbuch für die Familie: eigene Rezepte mit Fotos, Kochmodus mit Timern, Wochenplan, Einkaufsliste, Vorrat und Kommentare. Es läuft als einzelner Docker-Container auf einem kleinen Server. Es gibt keine Datenbank, keinen Build-Schritt und keine Abhängigkeiten außer Python.
 
-Im Repo liegen nur das Programm und drei Beispielrezepte. Konten, Passwörter, eigene Rezepte und der Familiencode bleiben auf dem Server, auf dem das Kochbuch läuft. Git ignoriert diese Dateien.
+Im Repo liegen nur das Programm und die mitgelieferten Rezepte. Konten, Passwörter, Einladungen und eigene Rezepte bleiben im Ordner `daten/` auf dem Server, auf dem das Kochbuch läuft. Git ignoriert ihn.
 
 ## Auf dem Server einrichten
 
 Braucht Docker mit Compose.
 
-1. Repo holen und den Familiencode festlegen:
+1. Repo holen und den Datenordner anlegen:
 
    ```
    git clone https://github.com/xXMopelPvPXx/MeinKochbuch.git kochbuch
    cd kochbuch
    mkdir -p daten
-   cp .env.beispiel .env
-   ```
-
-   In `.env` einen langen Familiencode eintragen, nur aus Buchstaben, Ziffern und Bindestrichen. Nur wer ihn kennt, kann ein Konto anlegen. Ohne Code startet der Container nicht.
-
-2. Starten:
-
-   ```
+   sudo chown 1000:1000 daten
    docker compose up -d
    ```
 
-   Das Kochbuch läuft jetzt auf Port 8090.
+   Der Container läuft als Nutzer 1000, nicht als root. Deshalb muss ihm der Ordner gehören.
+
+2. Das eigene Gerät freischalten:
+
+   ```
+   docker compose exec kochbuch python server/server.py link
+   ```
+
+   Die Ausgabe `/?einladung=…` an die Adresse des Kochbuchs hängen und im Browser öffnen. Ohne so einen Link antwortet der Server jedem Gerät mit einem leeren 404.
+
+3. Auf der Seite das erste Konto anlegen. Es verwaltet das Kochbuch und lädt im Konto-Fenster alle anderen ein.
+
+Den ersten Link und das erste Konto anlegen, bevor die Seite aus dem Internet erreichbar ist.
 
 ### Aus dem Internet erreichbar machen
 
@@ -37,90 +42,79 @@ kochbuch.example.org {
 }
 ```
 
-Dazu in `.env` ergänzen und mit `docker compose up -d` übernehmen:
-
-```
-KOCHBUCH_ADRESSE=127.0.0.1
-KOCHBUCH_PROXY=1
-```
-
-- `KOCHBUCH_ADRESSE=127.0.0.1`: Das Kochbuch ist nur noch über den Proxy erreichbar. Läuft der Proxy in einem eigenen Container, muss er stattdessen im selben Docker-Netz sein und `kochbuch:8090` ansprechen.
-- `KOCHBUCH_PROXY=1`: Der Server liest die Adresse der Besucher aus `X-Forwarded-For`. Nur einschalten, wenn wirklich ein Proxy davorsteht, sonst lässt sich die Sperre nach falschen Versuchen umgehen.
+Dazu in `.env` die Zeile `KOCHBUCH_ADRESSE=127.0.0.1` eintragen und mit `docker compose up -d` übernehmen. Der Proxy muss `X-Forwarded-Proto: https` mitschicken, sonst fehlt den Cookies das Merkmal `Secure`. Caddy macht das von selbst.
 
 ### Einstellungen in `.env`
 
+Alle sind freiwillig, Vorlage: `.env.beispiel`.
+
 | Name | Bedeutung | Ohne Angabe |
 | --- | --- | --- |
-| `FAMILIENCODE` | Code zum Anlegen eines Kontos | Pflicht |
 | `KOCHBUCH_ORDNER` | Ordner für Konten und eigene Rezepte, auch außerhalb des Repos | `./daten` |
 | `KOCHBUCH_PORT` | Port auf dem Server | 8090 |
 | `KOCHBUCH_ADRESSE` | Adresse, auf der der Port offen ist | alle |
-| `KOCHBUCH_PROXY` | `1`, wenn ein Reverse Proxy davorsteht | 0 |
+| `KOCHBUCH_AUTOR` | Name bei Rezepten ohne eigene Angabe | Kochbuch |
+| `KOCHBUCH_NUTZER` | Nutzer und Gruppe, unter denen der Container läuft | 1000:1000 |
 
 ## Vom alten Server umziehen
 
 1. Auf dem alten Server das Kochbuch mit `docker compose down` anhalten.
-2. Den Ordner `daten/` von dort in den neuen Ordner `kochbuch/` kopieren.
+2. Den Ordner `daten/` von dort in den neuen Ordner `kochbuch/` kopieren und mit `sudo chown -R 1000:1000 daten` übergeben.
 3. Auf dem neuen Server `docker compose up -d` ausführen.
 
-Konten und eigene Rezepte bleiben erhalten. Favoriten, Einkaufsliste, Bewertungen und Notizen liegen im Browser und hängen an der Adresse der Seite. Unter einer neuen Adresse beginnen sie leer.
+Konten, Passwörter, Rezepte, Favoriten und Notizen bleiben erhalten. Unter einer neuen Adresse braucht jedes Gerät einmal einen neuen Link, weil die Freischaltung an der Adresse hängt.
 
 ## Sichern und aktualisieren
 
-Alles, was sich nicht wiederherstellen lässt, liegt in `daten/`. Diesen Ordner und `.env` regelmäßig sichern.
+Der Server sichert Rezepte und Konten täglich nach `daten/sicherung/` und behält 14 Tage. Das schützt nicht vor einem Ausfall der Festplatte, also `daten/` zusätzlich woanders ablegen.
 
 ```
-cp -r daten "daten-$(date +%F)"
+sudo cp -a daten "daten-$(date +%F)"
 git pull
 docker compose up -d --force-recreate
 ```
 
-Wer von einer Fassung ohne Familiencode kommt, legt vorher `.env` an, sonst startet der Container nicht.
+Wer das Kochbuch verwaltet, kann im Konto-Fenster eine Sicherung herunterladen. Zurückspielen: die Datei nach `daten/` legen, dann
+
+```
+docker compose exec kochbuch python server/server.py wiederherstellen /daten/DATEI.json
+docker compose restart
+```
 
 Protokoll: `docker compose logs kochbuch`. Anhalten: `docker compose down`.
 
 ## Wer was sieht
 
-- **Konten:** Jeder legt sein Konto mit Name, Passwort und Familiencode an. Passwörter liegen nur als Hash in `daten/nutzer.json`.
-- **Falsche Versuche:** Nach zehn falschen Versuchen ist die Anmeldung für 15 Minuten gesperrt.
-- **Eigene Rezepte:** Alle Angemeldeten sehen sie, außer sie sind als „Nur für mich sichtbar“ markiert. Ändern und löschen kann sie nur, wer sie angelegt hat.
-- **Neues Passwort:** Es meldet alle anderen Geräte dieses Kontos ab.
-- **Passwort vergessen:** Container anhalten, den Eintrag des Kontos aus `daten/nutzer.json` löschen, wieder starten. Danach kann sich die Person unter demselben Namen neu anlegen und hat wieder Zugriff auf ihre Rezepte.
+- **Fremde Geräte:** sehen nichts, auch keine Anmeldeseite.
+- **Freigeschaltete Geräte ohne Anmeldung:** sehen nur die Anmeldeseite.
+- **Konten:** gibt es nur mit Einladung. Jede Einladung erlaubt ein Konto und gilt sieben Tage. Passwörter liegen nur als Hash in `daten/nutzer.json`.
+- **Eigene Rezepte:** sehen alle Angemeldeten, außer sie sind als „Nur für mich sichtbar“ markiert.
+- **Passwort vergessen:** Wer das Kochbuch verwaltet, erstellt im Konto-Fenster einen Link für ein neues Passwort.
+
+Fotos zu den Rezepten von sallys-blog.de sind nicht im Repo. Der Server holt sie beim ersten Ansehen von dort und legt sie in `daten/bilder/` ab.
 
 ## Entwickeln
 
 ```
-FAMILIENCODE=test python3 server/server.py
+python3 server/server.py link
+python3 server/server.py
 python3 -m unittest discover test
 ```
 
-Die Seite liegt dann unter `http://localhost:8090`. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
+Die Seite liegt dann unter `http://localhost:8090`. Änderungen in `seite/` sind nach dem Neuladen sichtbar, ein Neustart ist nur nach Änderungen am Server nötig.
 
-- `public/`: alles, was der Browser lädt
-  - `css/`: Gestaltung. Die Reihenfolge in `index.html` ist wichtig, spätere Dateien überschreiben frühere.
-  - `js/`: ein Modul pro Bereich, `start.js` ist der Einstieg
-  - `rezepte/`: eine JSON-Datei pro eingebautem Rezept
-  - `schrift/`: die Schriften Instrument Sans und Instrument Serif, Lizenz in `OFL.txt`
-- `server/server.py`: liefert `public/` aus, verwaltet Konten und eigene Rezepte
-- `test/`: prüft den Server
+- `seite/`: alles, was der Browser bekommt. Der Server setzt die Teile in der Reihenfolge ihrer Nummern zu einer einzigen Seite zusammen.
+  - `geruest.html`: das Grundgerüst
+  - `css/`: Gestaltung. Spätere Dateien überschreiben frühere.
+  - `js/`: eine Datei pro Bereich. Alle teilen sich einen gemeinsamen Bereich, es gibt also keine Importe, und Namen dürfen nur einmal vorkommen.
+  - `rezepte/`: die mitgelieferten Rezepte
+  - `SCHRIFT-OFL.txt`: Lizenz der eingebetteten Schriften Instrument Sans und Instrument Serif
+- `server/server.py`: Zugang, Konten, Daten und das Zusammensetzen der Seite
+- `test/`: prüft Zugang, Konten und Aufbau der Seite
 
-| Module in `js/` | Inhalt |
-| --- | --- |
-| `start.js`, `navigation.js`, `uebergang.js`, `aktionen.js` | Start, Wechsel zwischen Ansichten, alle Knöpfe |
-| `uebersicht.js`, `rezept.js`, `formular.js`, `kochmodus.js` | die Ansichten |
-| `timer.js`, `schrittzutaten.js` | Timer auf allen Seiten, Zutaten für den einzelnen Schritt |
-| `einkaufsliste.js`, `notizen.js`, `sicherung.js`, `teilen.js` | Funktionen rund ums Rezept |
-| `eingebaut.js`, `rezepte.js`, `speicher.js`, `zustand.js` | Rezepte, Browser-Speicher, aktueller Zustand |
-| `server.js`, `anmeldung.js`, `konto.js` | Verbindung zum Server, Anmeldung, Einstellungen |
+### Mitgeliefertes Rezept ergänzen
 
-### Eingebautes Rezept ergänzen
-
-Eine Datei in `public/rezepte/` kopieren, umbenennen und anpassen, dann den Namen ohne `.json` in `liste.json` eintragen.
-
-- `id`: wie der Dateiname, nur a-z, 0-9 und Bindestriche. Sie wird zum Link (`#id`).
-- `kategorie`: Frühstück, Vorspeisen, Suppen, Salate, Hauptgerichte, Beilagen, Süßes, Backen oder Getränke
-- `menge`: Eine Zahl wird mit den Portionen umgerechnet, ein Text bleibt fest, ohne Angabe erscheint keine Menge.
-- `zeiten` und `timer`: in Minuten, optional
+In `seite/rezepte/10-grundrezepte.js` (oder in Kurzform in `20-sallys-welt.js`) einen Block kopieren und anpassen. Die Felder sind oben in der Datei erklärt.
 
 ### Zutaten pro Schritt
 
@@ -129,9 +123,9 @@ Der Kochmodus zeigt zu jedem Schritt die nötigen Zutaten. Ohne weitere Angabe s
 Genauer geht es mit `zutaten` am Schritt. Jeder Eintrag ist eine dieser Formen:
 
 - `"Zucker"`: die ganze Menge aus der Zutatenliste
-- `{ "name": "Milch", "anteil": 0.5 }`: ein Teil davon
-- `{ "name": "Butter", "menge": "etwas", "notiz": "für die Form" }`: eine eigene Angabe
-- `{ "name": "Eigelbe", "menge": 4, "aus": 2 }`: etwas aus einem früheren Schritt
+- `{ name: "Milch", anteil: 0.5 }`: ein Teil davon
+- `{ name: "Butter", menge: "etwas", notiz: "für die Form" }`: eine eigene Angabe
+- `{ name: "Eigelbe", menge: 4, aus: 2 }`: etwas aus einem früheren Schritt
 
 ## Fassung für Cloudflare
 

@@ -1,0 +1,118 @@
+  /* ---------- Großansicht und Kochmodus ---------- */
+  var overlay = document.getElementById("kb-overlay");
+  var koch = { i: 0, wach: false };
+  function overlayAuf(klasse, html) {
+    overlay.className = "overlay " + klasse;
+    overlay.innerHTML = html;
+    overlay.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    var f = overlay.querySelector("[data-fokus]");
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+  }
+  function overlayZu() {
+    if (overlay.hidden) return;
+    vorlesen("");
+    overlay.hidden = true;
+    overlay.innerHTML = "";
+    document.documentElement.style.overflow = "";
+    if (koch.wach) { koch.wach = false; wachAus(); }
+  }
+  function kochOeffnen(i) {
+    koch.i = i;
+    renderKoch();
+    if ("wakeLock" in navigator && !wach.gewuenscht) {
+      try {
+        wachHolen().then(function (ok) {
+          if (ok) { wach.gewuenscht = true; koch.wach = true; }
+          wachAnzeigen();
+        });
+      } catch (e) {}
+    }
+  }
+  function kochZeile(z) {
+    return '<li><b>' + esc(z.menge) + '</b><span>' + esc(z.name) + (z.notiz ? '<small>' + esc(z.notiz) + '</small>' : '') + '</span></li>';
+  }
+  /* Anhalten und Verlängern neben dem Timer, dazu die laufenden Timer der anderen Schritte */
+  function kochTimerNeu() {
+    if (overlay.hidden || !overlay.classList.contains("kochmodus")) return;
+    var hier = (zustand.aktuell || "") + ":" + koch.i;
+    Array.prototype.forEach.call(overlay.querySelectorAll("[data-zu]"), function (b) {
+      var t = timer[b.getAttribute("data-zu")], pause = b.getAttribute("data-aktion") === "timer-pause";
+      b.hidden = !t || (pause && t.fertig);
+      if (pause && t) { var text = t.rest != null ? "Weiter" : "Anhalten"; if (b.textContent !== text) b.textContent = text; }
+    });
+    var ort = document.getElementById("kb-koch-andere");
+    var keys = Object.keys(timer).filter(function (k) { return k !== hier; }), stand = keys.join("|");
+    if (!ort) return;
+    if (ort.getAttribute("data-stand") !== stand) {
+      ort.setAttribute("data-stand", stand);
+      ort.innerHTML = keys.map(function (k) {
+        return '<button type="button" class="knopf" data-aktion="timer-oeffnen" data-zu-schritt="' + esc(k) + '">' + ICON.uhr + '<b></b><span>' + esc(timer[k].titel) + '</span></button>';
+      }).join("");
+    }
+    Array.prototype.forEach.call(ort.children, function (b) {
+      var t = timer[b.getAttribute("data-zu-schritt")];
+      b.classList.toggle("fertig", t.fertig);
+      b.querySelector("b").textContent = t.fertig ? "Fertig!" : uhrzeit(timerRest(t));
+    });
+  }
+  function renderKoch() {
+    var r = aktuellesRezept();
+    var s = r ? schritteVon(r) : [];
+    if (!s.length) { overlayZu(); return; }
+    koch.i = Math.max(0, Math.min(s.length - 1, koch.i));
+    var schritt = s[koch.i], minuten = +schritt.timer || zeitAus(schritt.text), letzter = koch.i === s.length - 1;
+    var faktor = mengenFaktor(r);
+    var quer = !!(window.matchMedia && window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches);
+    var zeilen = schrittZutaten(r, faktor)[koch.i];
+    overlayAuf("kochmodus",
+      '<div class="koch' + (quer ? ' mit-zutaten' : '') + '" role="dialog" aria-modal="true" aria-label="Kochmodus">' +
+        '<header class="koch-kopf"><div><p class="koch-rezept">' + esc(r.titel) + '</p>' +
+          '<p class="koch-zaehler">Schritt ' + (koch.i + 1) + ' von ' + s.length + '</p></div>' +
+          '<div class="koch-knoepfe">' + ("speechSynthesis" in window ? '<button type="button" class="knopf" data-aktion="koch-vorlesen" aria-pressed="' + !!zustand.vorlesen + '">' +
+            ICON.ton + '<span>Vorlesen</span></button>' : '') +
+          '<button type="button" class="knopf" data-aktion="overlay-zu">Schließen</button></div></header>' +
+        '<progress max="' + s.length + '" value="' + (koch.i + 1) + '" aria-label="Fortschritt"></progress>' +
+        '<aside class="koch-zutaten" aria-label="Zutaten"><h3>Für diesen Schritt</h3>' +
+          (zeilen.length ? '<ul class="koch-liste">' + zeilen.map(kochZeile).join("") + '</ul>' : '<p class="koch-leer">Hier kommt nichts Neues dazu.</p>') +
+          '<details class="koch-alle"' + (zustand.kochAlle ? ' open' : '') + '><summary>Alle Zutaten</summary><ul>' +
+            alleZutaten(r).map(function (z) { return '<li>' + esc(zutatZeile(z, faktor)) + '</li>'; }).join("") + '</ul></details>' +
+        '</aside>' +
+        '<div class="koch-inhalt">' +
+          '<div class="koch-andere" id="kb-koch-andere"></div>' +
+          '<h2 tabindex="-1" data-fokus>' + esc(schritt.titel || ("Schritt " + (koch.i + 1))) + '</h2>' +
+          (bildOk({ bild: schritt.bild }) ? '<img class="koch-bild" src="' + esc(schritt.bild) + '" alt="">' : '') +
+          '<p class="koch-text">' + esc(schritt.text || "") + '</p>' +
+          (Math.abs(faktor - 1) > 1e-9 && textNenntMengen(schritt.text) ? '<p class="koch-hinweis">Mengen in diesem Text gelten für das Originalrezept mit ' + (+r.portionen || 1) + (+r.portionen === 1 ? ' Portion' : ' Portionen') + '.</p>' : '') +
+          (minuten > 0 ? '<div class="koch-timer"><button type="button" class="knopf timer" data-timer="' + r.id + ':' + koch.i + '" data-minuten="' + minuten +
+            '" data-titel="' + esc(schritt.titel || ("Schritt " + (koch.i + 1))) + '">' + ICON.uhr + '<span class="timer-anzeige"></span></button>' +
+            '<button type="button" class="knopf" data-aktion="timer-pause" data-zu="' + r.id + ':' + koch.i + '" hidden></button>' +
+            '<button type="button" class="knopf" data-aktion="timer-plus" data-zu="' + r.id + ':' + koch.i + '" hidden>+ 1 Min.</button></div>' : '') +
+        '</div>' +
+        '<footer class="koch-fuss">' +
+          '<button type="button" class="knopf" data-aktion="koch-zurueck"' + (koch.i === 0 ? ' disabled' : '') + '>Zurück</button>' +
+          '<button type="button" class="knopf haupt" data-aktion="koch-weiter">' + (letzter ? 'Fertig' : 'Weiter') + '</button>' +
+        '</footer>' +
+      '</div>');
+    var alle = overlay.querySelector(".koch-alle");
+    alle.addEventListener("toggle", function () { zustand.kochAlle = alle.open; });
+    alleTimerAnzeigen();
+    if (zustand.vorlesen) vorlesen((schritt.titel ? schritt.titel + ". " : "") + (schritt.text || ""));
+  }
+  overlay.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("button") : null;
+    if (!el) {
+      if (overlay.classList.contains("lichtkasten")) overlayZu();
+      return;
+    }
+    if (el.hasAttribute("data-timer")) { timerUmschalten(el); return; }
+    if (el.hasAttribute("data-aktion")) aktion(el.getAttribute("data-aktion"), el);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") { overlayZu(); return; }
+    if (!overlay.classList.contains("kochmodus")) return;
+    if (e.key === "ArrowRight") aktion("koch-weiter", null);
+    if (e.key === "ArrowLeft" && koch.i > 0) aktion("koch-zurueck", null);
+  });
+

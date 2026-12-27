@@ -1,0 +1,19 @@
+/* ---------- Familie im Konto-Fenster ---------- */
+.familie-liste { display: grid; gap: 0; }
+.familie-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+.familie-zeile:first-child { border-top: 0; padding-top: 2px; }
+.familie-liste > .feld-hinweis { padding-top: 10px; border-top: 1px solid var(--line); }
+.familie-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.familie-zeile .autor-bild { width: 30px; height: 30px; font-size: 14px; background: var(--surface-2); color: var(--ink); }
+.familie-name { flex: 1 1 8em; min-width: 0; display: grid; font-size: 15.5px; overflow-wrap: anywhere; }
+.familie-name small { font-size: 13px; color: var(--muted); }
+.familie-zeile .knopf { padding: 7px 13px; font-size: 13.5px; }
+.einladung { display: grid; gap: 10px; }
+.einladung input {
+  width: 100%; min-width: 0; padding: 11px 13px;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 14px;
+}
+.einladung input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+

@@ -2,9 +2,18 @@
 /daten*/
 nutzer.json
 sitzungen.json
+einladungen.json
+geraete.json
+persoenlich.json
+familie.json
+kommentare.json
+papierkorb.json
 kochbuch-rezepte*.json
+kochbuch-sicherung*.json
+rezept-*.json
+*.vorher
 
-# enthält den Familiencode
+# eigene Einstellungen
 .env*
 !.env.beispiel
 

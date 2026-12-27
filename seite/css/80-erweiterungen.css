@@ -1,0 +1,73 @@
+/* ---------- Erweiterungen: Wochenplan, Vorrat, Kommentare, Umrechner, Schritt-Fotos ---------- */
+.textknopf { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.textknopf:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.knopf.rund { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
+.import-zeile { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+.import-zeile input {
+  flex: 1 1 220px; min-width: 0; padding: 11px 14px;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
+}
+.import-zeile input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.feld.import { padding: 16px 18px; border-radius: 18px; background: var(--surface-2); }
+.plan { display: grid; gap: 14px; margin-top: 18px; }
+.plan-tag.heute { border-color: var(--ink); }
+.plan-liste, .kochbar, .vorrat-liste, .stimmen { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.plan-liste li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.plan-liste small, .kochbar small { color: var(--muted); font-size: 13.5px; }
+.plan-liste small { margin-left: auto; white-space: nowrap; }
+.plan-link { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+span.plan-link { text-decoration: none; color: var(--muted); }
+.plan-wahl {
+  width: 100%; margin-top: 12px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
+}
+.kochbar li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.kochbar li:first-child { border-top: 0; }
+.vorrat-liste { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-bottom: 12px; }
+.vorrat-liste li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--surface-2); font-size: 15px; min-width: 0; }
+.vorrat-liste li span { overflow-wrap: anywhere; }
+.mehr-feld { gap: 18px; }
+.mehr-teil { display: grid; gap: 10px; min-width: 0; }
+.mehr-teil h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.liste-wahl { margin-top: 14px; }
+.form-hinweis { margin-bottom: 12px; }
+.schnitt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.familie-stimmen { margin-top: 18px; }
+.stimmen { margin: 0 0 16px; gap: 14px; }
+.stimmen li { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.stimmen .autor-bild { width: 30px; height: 30px; font-size: 14px; margin-top: 2px; }
+.stimmen li > div { min-width: 0; display: grid; gap: 4px; }
+.stimme-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; }
+.stimme-kopf small { color: var(--muted); font-size: 13px; }
+.stimme-sterne { letter-spacing: 1px; }
+.stimme-text { font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.stimme-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.familie-stimmen textarea { width: 100%; }
+.familie-zeile .knopf + .knopf { margin-left: 0; }
+@media (max-width: 560px) {
+  /* Auf dem Handy: Name in voller Breite, die Knöpfe in einer eigenen Zeile darunter */
+  .familie-knoepfe { flex: 1 1 100%; margin-left: 0; }
+  .familie-zeile .autor-bild ~ .familie-knoepfe { padding-left: 42px; }
+  .familie-knoepfe .knopf { flex: 1 1 0; justify-content: center; min-height: 40px; white-space: nowrap; }
+}
+.schritt-bild { display: block; width: 100%; max-width: 520px; margin-top: 12px; border-radius: 16px; }
+.koch-bild { display: block; max-width: min(100%, 560px); max-height: 38vh; margin: 0 auto 18px; border-radius: 18px; object-fit: cover; }
+.koch-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.schrittnr { width: 4.6em; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.schrittfotos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.schrittfotos:empty { display: none; }
+.schrittfoto { display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 16px; background: var(--surface-2); font-size: 14px; }
+.schrittfoto img { width: 54px; height: 54px; border-radius: 11px; object-fit: cover; }
+.umrechner-aus { margin-top: 12px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kontofenster .fenster select, .kontofenster .fenster input[type="text"] { max-width: 100%; }
+@media (max-width: 520px) {
+  .plan-liste small { display: none; }
+  .vorrat-liste { grid-template-columns: 1fr 1fr; }
+}
+@media print { .familie-stimmen form, .mehr-feld, .liste-wahl { display: none !important; } }
+.naehr { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.naehr b { color: var(--ink); font-weight: 600; }
+.stimmen .textknopf { justify-self: start; color: var(--muted); }
+
