@@ -1,31 +1,114 @@
-# Mein Kochbuch auf dem Raspberry Pi
+# Mein Kochbuch
 
-Kochbuch mit Konten, eigenen Rezepten, Einkaufsliste, Timern und Kochmodus. Die Seite selbst braucht kein Build-Werkzeug. Sie läuft bei Cloudflare oder auf einem Raspberry Pi.
+Ein Kochbuch für die Familie, mit Konten, eigenen Rezepten, Einkaufsliste und einem Kochmodus mit Timern. Es läuft als einzelner Docker-Container auf einem kleinen Server. Es gibt keine Datenbank, keinen Build-Schritt und keine Abhängigkeiten außer Python.
 
-## Aufbau
+## Auf dem Server einrichten
+
+Braucht Docker mit Compose.
+
+1. Repo holen und den Familiencode festlegen:
+
+   ```
+   git clone https://github.com/xXMopelPvPXx/MeinKochbuch.git kochbuch
+   cd kochbuch
+   mkdir -p daten
+   cp .env.beispiel .env
+   ```
+
+   In `.env` einen langen Familiencode eintragen, nur aus Buchstaben, Ziffern und Bindestrichen. Nur wer ihn kennt, kann ein Konto anlegen. Die Datei bleibt auf dem Server und kommt nicht ins Repo.
+
+2. Starten:
+
+   ```
+   docker compose up -d
+   ```
+
+   Das Kochbuch läuft jetzt auf Port 8090.
+
+### Aus dem Internet erreichbar machen
+
+Nur mit HTTPS, sonst gehen Passwörter im Klartext durchs Netz. Dazu einen Reverse Proxy davorstellen und den Port 8090 selbst nicht freigeben. Beispiel für Caddy auf demselben Rechner, das Zertifikat holt Caddy selbst:
+
+```
+kochbuch.example.org {
+    reverse_proxy 127.0.0.1:8090
+}
+```
+
+Dazu in `.env` ergänzen und mit `docker compose up -d` übernehmen:
+
+```
+KOCHBUCH_ADRESSE=127.0.0.1
+KOCHBUCH_PROXY=1
+```
+
+- `KOCHBUCH_ADRESSE=127.0.0.1`: Das Kochbuch ist nur noch über den Proxy erreichbar. Läuft der Proxy in einem eigenen Container, muss er stattdessen im selben Docker-Netz sein und `kochbuch:8090` ansprechen.
+- `KOCHBUCH_PROXY=1`: Der Server liest die Adresse der Besucher aus `X-Forwarded-For`. Nur einschalten, wenn wirklich ein Proxy davorsteht, sonst lässt sich die Sperre nach falschen Versuchen umgehen.
+
+### Einstellungen in `.env`
+
+| Name | Bedeutung | Ohne Angabe |
+| --- | --- | --- |
+| `FAMILIENCODE` | Code zum Anlegen eines Kontos | Pflicht |
+| `KOCHBUCH_PORT` | Port auf dem Server | 8090 |
+| `KOCHBUCH_ADRESSE` | Adresse, auf der der Port offen ist | alle |
+| `KOCHBUCH_PROXY` | `1`, wenn ein Reverse Proxy davorsteht | 0 |
+
+## Vom alten Server umziehen
+
+1. Auf dem alten Server das Kochbuch mit `docker compose down` anhalten.
+2. Den Ordner `daten/` von dort in den neuen Ordner `kochbuch/` kopieren.
+3. Auf dem neuen Server `docker compose up -d` ausführen.
+
+Konten und eigene Rezepte bleiben erhalten. Favoriten, Einkaufsliste, Bewertungen und Notizen liegen im Browser und hängen an der Adresse der Seite. Unter einer neuen Adresse beginnen sie leer.
+
+## Sichern und aktualisieren
+
+Alles, was sich nicht wiederherstellen lässt, liegt in `daten/`. Diesen Ordner und `.env` regelmäßig sichern.
+
+```
+cp -r daten "daten-$(date +%F)"
+git pull
+docker compose up -d --force-recreate
+```
+
+Wer von einer Fassung ohne Familiencode kommt, legt vorher `.env` an, sonst startet der Container nicht.
+
+Protokoll: `docker compose logs kochbuch`. Anhalten: `docker compose down`.
+
+## Wer was sieht
+
+- **Konten:** Jeder legt sein Konto mit Name, Passwort und Familiencode an. Passwörter liegen nur als Hash in `daten/nutzer.json`.
+- **Falsche Versuche:** Nach zehn falschen Versuchen ist die Anmeldung für 15 Minuten gesperrt.
+- **Eigene Rezepte:** Alle Angemeldeten sehen sie, außer sie sind als „Nur für mich sichtbar“ markiert. Ändern und löschen kann sie nur, wer sie angelegt hat.
+- **Neues Passwort:** Es meldet alle anderen Geräte dieses Kontos ab.
+- **Passwort vergessen:** Container anhalten, den Eintrag des Kontos aus `daten/nutzer.json` löschen, wieder starten. Danach kann sich die Person unter demselben Namen neu anlegen und hat wieder Zugriff auf ihre Rezepte.
+
+## Entwickeln
+
+```
+FAMILIENCODE=test python3 server/server.py
+python3 -m unittest discover test
+```
+
+Die Seite liegt dann unter `http://localhost:8090`. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
 
 - `public/`: alles, was der Browser lädt
-  - `index.html`: das Grundgerüst
-  - `css/`: Gestaltung, nach Bereichen getrennt. Die Reihenfolge in `index.html` ist wichtig, spätere Dateien überschreiben frühere.
+  - `css/`: Gestaltung. `grundlagen.css` enthält Farben und Bausteine und muss zuerst geladen werden.
   - `js/`: ein Modul pro Bereich, `start.js` ist der Einstieg
-  - `rezepte/`: eine JSON-Datei pro eingebautem Rezept, `liste.json` legt fest, welche geladen werden
-- `server/server.py`: liefert `public/` aus, verwaltet Konten und speichert eigene Rezepte
-- `docker-compose.yml`: startet diesen Server als Docker-Container auf dem Pi
-- `cloudflare/`: derselbe Server für Cloudflare, `worker.js` mit der API und `tabellen.js` mit der Datenbank
-- `cloudflare.config.ts`: Einstellungen für Cloudflare
-- `test/`: prüft die API der Cloudflare-Fassung
-- `daten/`: entsteht beim ersten Speichern und gehört nicht ins Repo
+  - `rezepte/`: eine JSON-Datei pro eingebautem Rezept
+  - `schrift/`: die Schrift Sofia Sans, Lizenz in `OFL.txt`
+- `server/server.py`: liefert `public/` aus, verwaltet Konten und eigene Rezepte
+- `test/`: prüft den Server
 
-### Wo liegt was in `js/`
-
-| Datei | Inhalt |
+| Module in `js/` | Inhalt |
 | --- | --- |
-| `start.js`, `navigation.js`, `aktionen.js` | Start, Wechsel zwischen Ansichten, alle Knöpfe |
+| `start.js`, `navigation.js`, `uebergang.js`, `aktionen.js` | Start, Wechsel zwischen Ansichten, alle Knöpfe |
 | `uebersicht.js`, `rezept.js`, `formular.js`, `kochmodus.js` | die Ansichten |
+| `timer.js`, `schrittzutaten.js` | Timer auf allen Seiten, Zutaten für den einzelnen Schritt |
 | `einkaufsliste.js`, `notizen.js`, `sicherung.js`, `teilen.js` | Funktionen rund ums Rezept |
-| `eingebaut.js`, `rezepte.js`, `speicher.js`, `zustand.js` | Daten: eingebaute und eigene Rezepte, Browser-Speicher, aktueller Zustand |
+| `eingebaut.js`, `rezepte.js`, `speicher.js`, `zustand.js` | Rezepte, Browser-Speicher, aktueller Zustand |
 | `server.js`, `anmeldung.js`, `konto.js` | Verbindung zum Server, Anmeldung, Einstellungen |
-| `eingabe.js`, `foto.js`, `timer.js`, `bildschirm.js`, `hilfen.js` | Bausteine |
 
 ### Eingebautes Rezept ergänzen
 
@@ -36,91 +119,17 @@ Eine Datei in `public/rezepte/` kopieren, umbenennen und anpassen, dann den Name
 - `menge`: Eine Zahl wird mit den Portionen umgerechnet, ein Text bleibt fest, ohne Angabe erscheint keine Menge.
 - `zeiten` und `timer`: in Minuten, optional
 
-## Am eigenen Rechner starten
+### Zutaten pro Schritt
 
-```
-python3 server/server.py
-```
+Der Kochmodus zeigt zu jedem Schritt die nötigen Zutaten. Ohne weitere Angabe sucht er sie im Text des Schritts und beachtet dabei Mengen wie „250 ml Milch“ und „die restliche Milch“. Verteilt sich eine Zutat ohne klare Mengen auf mehrere Schritte, steht „insgesamt“ dabei.
 
-Danach `http://localhost:8090` öffnen. Konten und Rezepte landen dabei in `daten/`. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
+Genauer geht es mit `zutaten` am Schritt. Jeder Eintrag ist eine dieser Formen:
 
-## Bei Cloudflare veröffentlichen
+- `"Zucker"`: die ganze Menge aus der Zutatenliste
+- `{ "name": "Milch", "anteil": 0.5 }`: ein Teil davon
+- `{ "name": "Butter", "menge": "etwas", "notiz": "für die Form" }`: eine eigene Angabe
+- `{ "name": "Eigelbe", "menge": 4, "aus": 2 }`: etwas aus einem früheren Schritt
 
-Braucht Node.js ab Version 22.19 und ein kostenloses Cloudflare-Konto.
+## Fassung für Cloudflare
 
-1. Datei `.env` mit einem langen Familiencode anlegen. Nur wer ihn kennt, kann ein Konto anlegen. Die Datei bleibt auf dem Rechner und kommt nicht ins Repo.
-
-   ```
-   FAMILIENCODE=hier-einen-langen-code-eintragen
-   ```
-
-2. Anmelden und hochladen:
-
-   ```
-   npm install
-   npx cf auth login
-   npm run deploy -- --secrets-file .env
-   ```
-
-   Die Datenbank `kochbuch` entsteht beim ersten Hochladen in der EU, die Tabellen beim ersten Aufruf.
-
-Für spätere Änderungen an der Seite reicht `npm run deploy`. Konten und Rezepte bleiben dabei erhalten.
-
-Lokal ausprobieren: `npm run dev`. Tests laufen in einem zweiten Terminal mit `npm test`.
-
-Unterschiede zum Pi:
-
-- Neue Konten brauchen den Familiencode.
-- Nach zehn falschen Versuchen ist die Anmeldung für 15 Minuten gesperrt.
-- Ein neues Passwort meldet alle anderen Geräte ab.
-- Konten vom Pi lassen sich nicht übernehmen, jeder legt sein Konto neu an. Eigene Rezepte wandern über „Sicherung speichern“ und „Rezepte einspielen“ mit.
-
-## Auf dem Pi einrichten
-
-1. Den Ordner `kochbuch` auf den Pi kopieren, zum Beispiel vom PC aus:
-
-   ```
-   scp -r kochbuch <benutzer>@<adresse-des-pi>:~/kochbuch
-   ```
-
-2. Auf dem Pi starten:
-
-   ```
-   cd ~/kochbuch
-   mkdir -p daten
-   docker compose up -d
-   ```
-
-3. Im Browser öffnen:
-
-   - über Tailscale: `http://<tailscale-adresse-des-pi>:8090`
-   - im WLAN zu Hause: `http://<lokale-IP-des-Pi>:8090` (die lokale IP zeigt `hostname -I` auf dem Pi)
-
-Läuft Port 8090 schon für etwas anderes, in `docker-compose.yml` die linke Zahl bei `ports` ändern, zum Beispiel `"8091:8090"`.
-
-## Was gemeinsam ist und was nicht
-
-- **Anmeldung:** Jeder legt beim ersten Besuch über „Neues Konto anlegen“ ein Konto mit Name und Passwort an. Die Konten liegen in `daten/nutzer.json`, Passwörter nur als Hash.
-- **Eigene Rezepte:** Ein Rezept gehört dem Konto, das es angelegt hat. Nur dieses Konto kann es ändern oder löschen.
-- **Sichtbar für alle Angemeldeten:** die eingebauten Rezepte und alle Rezepte, die nicht als „Nur für mich sichtbar“ markiert sind. Sie liegen in `daten/rezepte.json` auf dem Pi.
-- **Pro Gerät:** Favoriten, Einkaufsliste, Bewertungen, Notizen und die Wahl hell/dunkel. Sie liegen im jeweiligen Browser.
-- **Passwort vergessen:** Es gibt keine Zurücksetzen-Funktion. Den Eintrag des Kontos aus `daten/nutzer.json` löschen, danach kann sich die Person unter demselben Namen neu anlegen und hat wieder Zugriff auf ihre Rezepte.
-
-Rezept-Links aus „Teilen → Link kopieren“ zeigen auf die Adresse, unter der die Seite gerade geöffnet ist. Sie funktionieren für alle, die den Pi unter dieser Adresse erreichen.
-
-## Wichtig
-
-- **Offene Registrierung:** Jeder, der die Adresse erreicht, kann sich ein Konto anlegen. Nur im Heimnetz oder über Tailscale betreiben und keine Portfreigabe im Router dafür einrichten.
-- **Ohne HTTPS** sperren Browser einige Funktionen: das direkte Kopieren in die Zwischenablage, „Bildschirm anlassen“ und das Teilen-Menü des Geräts. Die Seite zeigt dann den Text zum manuellen Kopieren an. Mit Tailscale lässt sich HTTPS einschalten, falls deine Version das unterstützt: `sudo tailscale serve --bg 8090`, danach ist die Seite unter `https://<tailscale-name-des-pi>` erreichbar (nur für Geräte in deinem Tailscale-Netz).
-- **Sicherung:** `daten/rezepte.json` ab und zu kopieren. In der Seite geht das auch über „Sicherung speichern“.
-
-## Aktualisieren
-
-Die eigenen Rezepte in `daten/` bleiben dabei erhalten. Vorher trotzdem eine Kopie von `daten/` anlegen.
-
-```
-scp -r public server docker-compose.yml <benutzer>@<adresse-des-pi>:~/kochbuch/
-ssh <benutzer>@<adresse-des-pi> 'cd ~/kochbuch && docker compose up -d --force-recreate'
-```
-
-Stoppen: `docker compose down`. Protokoll ansehen: `docker compose logs kochbuch`.
+Es gab auch eine Fassung für Cloudflare Workers. Sie ist aus dem aktuellen Stand entfernt und liegt im Commit `570d30b`.

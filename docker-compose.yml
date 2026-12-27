@@ -4,12 +4,15 @@ services:
     container_name: kochbuch
     restart: unless-stopped
     working_dir: /app
-    command: python server/server.py
+    command: python -B server/server.py
     environment:
       - KOCHBUCH_DATEN=/daten
       - KOCHBUCH_PORT=8090
+      - FAMILIENCODE=${FAMILIENCODE:?Bitte zuerst die Datei .env anlegen, siehe README}
+      - KOCHBUCH_PROXY=${KOCHBUCH_PROXY:-0}
     volumes:
-      - ./:/app:ro
+      - ./public:/app/public:ro
+      - ./server:/app/server:ro
       - ./daten:/daten
     ports:
-      - "8090:8090"
+      - "${KOCHBUCH_ADRESSE:-0.0.0.0}:${KOCHBUCH_PORT:-8090}:8090"

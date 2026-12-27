@@ -1,12 +1,9 @@
-# Konten, Sitzungen und eigene Rezepte bleiben auf dem Pi
+# Konten, Sitzungen und eigene Rezepte bleiben auf dem Server
 daten/
+
+# enthält den Familiencode
+.env
 
 __pycache__/
 *.pyc
 .DS_Store
-
-# Cloudflare
-node_modules/
-.cloudflare/
-dist/
-.env*

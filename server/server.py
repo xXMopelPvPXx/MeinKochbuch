@@ -9,9 +9,11 @@ speichert die Rezepte aller Nutzer in daten/rezepte.json.
 - Rezepte sind für alle angemeldeten Nutzer sichtbar, außer sie sind als
   "privat" markiert.
 - Passwörter werden nur als gesalzener Hash gespeichert (PBKDF2-SHA256).
+- Neue Konten brauchen den Familiencode aus der Umgebungsvariable FAMILIENCODE.
+  Fehlt sie, kann sich niemand registrieren.
 
-Braucht nur Python 3, keine weiteren Pakete. Nur im Heimnetz oder über
-Tailscale betreiben, nicht per Portfreigabe ins Internet stellen.
+Braucht nur Python 3, keine weiteren Pakete. Verschlüsselt selbst nicht: Im
+Internet gehört ein Reverse Proxy mit HTTPS davor, siehe README.
 """
 import hashlib
 import hmac
@@ -31,6 +33,10 @@ REZEPTE = os.path.join(DATEN, "rezepte.json")
 NUTZER = os.path.join(DATEN, "nutzer.json")
 SITZUNGEN = os.path.join(DATEN, "sitzungen.json")
 PORT = int(os.environ.get("KOCHBUCH_PORT", "8090"))
+FAMILIENCODE = os.environ.get("FAMILIENCODE", "").strip()
+HINTER_PROXY = os.environ.get("KOCHBUCH_PROXY") == "1"  # Adresse der Besucher aus X-Forwarded-For lesen
+MAX_FEHLVERSUCHE = 10
+SPERRZEIT = 15 * 60
 MAX_BYTES = 400 * 1024  # ein Rezept mit verkleinertem Foto bleibt deutlich darunter
 RUNDEN = 200000
 ID_MUSTER = re.compile(r"^[a-z0-9-]{1,60}$")
@@ -40,8 +46,17 @@ TYPEN = {
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".woff2": "font/woff2",
+}
+SCHUTZ = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; "
+                               "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 }
 sperre = threading.Lock()
+fehlversuche = {}
 
 
 def laden(datei):
@@ -81,18 +96,59 @@ def neue_sitzung(nutzer_schluessel):
     return token
 
 
-class Kochbuch(BaseHTTPRequestHandler):
-    server_version = "Kochbuch/2"
+def versuch_zaehlen(wer):
+    """Zählt einen Versuch und sagt, ob er noch erlaubt ist. Vor der Prüfung zählen, sonst
+    kämen viele gleichzeitige Anfragen durch."""
+    jetzt = time.time()
+    with sperre:
+        for alt in [k for k, (_, seit) in fehlversuche.items() if jetzt - seit > SPERRZEIT]:
+            del fehlversuche[alt]
+        anzahl, seit = fehlversuche.get(wer, (0, jetzt))
+        if anzahl >= MAX_FEHLVERSUCHE:
+            return False
+        fehlversuche[wer] = (anzahl + 1, seit)
+        return True
 
-    def _antwort(self, code, inhalt, typ="application/json; charset=utf-8"):
+
+def versuch_vergessen(wer):
+    with sperre:
+        fehlversuche.pop(wer, None)
+
+
+class Kochbuch(BaseHTTPRequestHandler):
+    server_version = "Kochbuch/3"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"  # hält die Verbindung offen, die Seite besteht aus vielen kleinen Dateien
+    timeout = 30
+
+    def parse_request(self):
+        self.gelesen = False
+        return super().parse_request()
+
+    def _antwort(self, code, inhalt, typ="application/json; charset=utf-8", kopf=None):
         if not isinstance(inhalt, bytes):
             inhalt = json.dumps(inhalt, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
-        self.send_header("Content-Type", typ)
-        self.send_header("Content-Length", str(len(inhalt)))
-        self.send_header("Cache-Control", "no-store")
+        if code != 304:
+            self.send_header("Content-Type", typ)
+            self.send_header("Content-Length", str(len(inhalt)))
+        for name, wert in {**SCHUTZ, "Cache-Control": "no-store", **(kopf or {})}.items():
+            self.send_header(name, wert)
+        # Ein nicht gelesener Körper würde sonst als nächste Anfrage verstanden
+        if not self.gelesen and (self.headers.get("Transfer-Encoding") or self.headers.get("Content-Length", "0") != "0"):
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(inhalt)
+
+    def _zu_viele(self):
+        self._antwort(429, {"fehler": "Zu viele Versuche. Bitte warte 15 Minuten."})
+
+    def _besucher(self):
+        if HINTER_PROXY:
+            weg = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
+            if weg:
+                return weg
+        return self.client_address[0]
 
     def _pfad(self):
         return self.path.split("?", 1)[0].split("#", 1)[0]
@@ -112,7 +168,9 @@ class Kochbuch(BaseHTTPRequestHandler):
         if laenge <= 0 or laenge > MAX_BYTES:
             return None
         try:
-            daten = json.loads(self.rfile.read(laenge).decode("utf-8"))
+            koerper = self.rfile.read(laenge)
+            self.gelesen = True
+            daten = json.loads(koerper.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None
         return daten if isinstance(daten, dict) else None
@@ -136,7 +194,7 @@ class Kochbuch(BaseHTTPRequestHandler):
             with sperre:
                 key, eintrag = self._nutzer()
                 if not key:
-                    return self._antwort(401, {"fehler": "Bitte anmelden."})
+                    return self._antwort(401, {"fehler": "Bitte anmelden.", "familiencode": True})
                 sichtbar = [r for r in laden(REZEPTE).values()
                             if not r.get("privat") or r.get("besitzer") == key]
                 self._antwort(200, {"rezepte": sichtbar, "nutzer": {"name": eintrag["name"], "schluessel": key}})
@@ -150,7 +208,12 @@ class Kochbuch(BaseHTTPRequestHandler):
         if not typ or not ziel.startswith(SEITE + os.sep) or not os.path.isfile(ziel):
             return self._antwort(404, {"fehler": "nicht gefunden"})
         with open(ziel, "rb") as f:
-            self._antwort(200, f.read(), typ)
+            inhalt = f.read()
+        marke = '"%s"' % hashlib.sha256(inhalt).hexdigest()[:20]
+        kopf = {"ETag": marke, "Cache-Control": "no-cache"}
+        if marke in self.headers.get("If-None-Match", ""):
+            return self._antwort(304, b"", kopf=kopf)
+        self._antwort(200, inhalt, typ, kopf)
 
     def do_POST(self):
         pfad = self._pfad()
@@ -170,16 +233,22 @@ class Kochbuch(BaseHTTPRequestHandler):
                 key, eintrag = self._nutzer()
             if not key:
                 return self._antwort(401, {"fehler": "Bitte anmelden."})
+            wer = "passwort " + key
+            if not versuch_zaehlen(wer):
+                return self._zu_viele()
             if not hmac.compare_digest(passwort_hash(alt, eintrag["salz"]), eintrag["hash"]):
-                time.sleep(1)
                 return self._antwort(403, {"fehler": "Das bisherige Passwort stimmt nicht."})
+            versuch_vergessen(wer)
             salz = secrets.token_hex(16)
+            neuer_hash = passwort_hash(neu, salz)
             with sperre:
                 nutzer = laden(NUTZER)
                 if key in nutzer:
                     nutzer[key]["salz"] = salz
-                    nutzer[key]["hash"] = passwort_hash(neu, salz)
+                    nutzer[key]["hash"] = neuer_hash
                     speichern(NUTZER, nutzer)
+                diese = token_hash(self._token())
+                speichern(SITZUNGEN, {t: k for t, k in laden(SITZUNGEN).items() if k != key or t == diese})
             return self._antwort(200, {"ok": True})
         if pfad not in ("/api/anmelden", "/api/registrieren"):
             return self._antwort(404, {"fehler": "nicht gefunden"})
@@ -194,6 +263,15 @@ class Kochbuch(BaseHTTPRequestHandler):
                 return self._antwort(400, {"fehler": "Der Name braucht 2 bis 30 Zeichen."})
             if not 6 <= len(passwort) <= 200:
                 return self._antwort(400, {"fehler": "Das Passwort braucht mindestens 6 Zeichen."})
+            if not FAMILIENCODE:
+                return self._antwort(403, {"fehler": "Neue Konten sind gerade gesperrt. Auf dem Server fehlt der Familiencode."})
+            wer = "code " + self._besucher()
+            if not versuch_zaehlen(wer):
+                return self._zu_viele()
+            code = str(daten.get("familiencode") or "").strip()
+            if not hmac.compare_digest(code.encode("utf-8"), FAMILIENCODE.encode("utf-8")):
+                return self._antwort(403, {"fehler": "Der Familiencode stimmt nicht."})
+            versuch_vergessen(wer)
             salz = secrets.token_hex(16)
             eintrag = {"name": name, "salz": salz, "hash": passwort_hash(passwort, salz), "erstellt": int(time.time())}
             with sperre:
@@ -205,12 +283,15 @@ class Kochbuch(BaseHTTPRequestHandler):
                 token = neue_sitzung(key)
             return self._antwort(200, {"token": token, "name": name, "schluessel": key})
         # Anmelden
+        wer = "anmelden %s %s" % (self._besucher(), key)
+        if not versuch_zaehlen(wer):
+            return self._zu_viele()
         with sperre:
             eintrag = laden(NUTZER).get(key)
         passt = bool(eintrag) and hmac.compare_digest(passwort_hash(passwort, eintrag["salz"]), eintrag["hash"])
         if not passt:
-            time.sleep(1)  # bremst das Durchprobieren von Passwörtern
             return self._antwort(401, {"fehler": "Name oder Passwort stimmt nicht."})
+        versuch_vergessen(wer)
         with sperre:
             token = neue_sitzung(key)
         self._antwort(200, {"token": token, "name": eintrag["name"], "schluessel": key})
@@ -261,5 +342,7 @@ class Kochbuch(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if not FAMILIENCODE:
+        print("FAMILIENCODE ist nicht gesetzt: Neue Konten sind gesperrt.", flush=True)
     print("Kochbuch läuft auf Port %d, Daten in %s" % (PORT, DATEN), flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Kochbuch).serve_forever()
