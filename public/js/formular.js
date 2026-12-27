@@ -1,7 +1,7 @@
 import { NAME, app } from "./dom.js";
 import { schritteAlsText, schritteParsen, zeilenParsen, zutatenAlsText, zutatenParsen } from "./eingabe.js";
 import { bildOk } from "./foto.js";
-import { esc, feld, heute } from "./hilfen.js";
+import { esc, feld, heute, schritteVon } from "./hilfen.js";
 import { KATEGORIEN } from "./kategorien.js";
 import { meldung } from "./meldung.js";
 import { gehe } from "./navigation.js";
@@ -23,7 +23,16 @@ function neueId(titel) {
   while (rezeptNachId(id)) id = basis + "-" + (n++);
   return id;
 }
+/* „aus Schritt 2“ stimmt nur, wenn alle Schritte noch an ihrer Stelle stehen */
+function ortGleich(zutaten, alt, neu) {
+  if (!zutaten.some(function (z) { return z && z.aus; })) return true;
+  var vorher = schritteVon(alt);
+  return zutaten.every(function (z) {
+    return !z.aus || !!(neu[z.aus - 1] && vorher[z.aus - 1] && neu[z.aus - 1].text === vorher[z.aus - 1].text);
+  });
+}
 export function renderFormular(r, animiert) {
+  zustand.formVorlage = r;
   setLd(null);
   var alsNeu = !r || r._kopie;
   document.title = (alsNeu ? "Neues Rezept" : "Rezept bearbeiten") + " · " + NAME;
@@ -64,7 +73,7 @@ export function renderFormular(r, animiert) {
         feld("kb-f-zutaten", "Zutaten", '<textarea id="kb-f-zutaten" rows="8" spellcheck="false">' + wert(r ? zutatenAlsText(r) : "") + '</textarea>',
           'Eine Zutat pro Zeile, Menge zuerst, zum Beispiel „250 g Mehl“. Eine Zeile mit Doppelpunkt am Ende, etwa „Für den Teig:“, beginnt eine Gruppe.') +
         feld("kb-f-schritte", "Zubereitung", '<textarea id="kb-f-schritte" rows="8">' + wert(r ? schritteAlsText(r) : "") + '</textarea>',
-          'Ein Schritt pro Zeile, wahlweise mit Überschrift: „Teig rühren: Mehl und Milch verrühren.“ Steht eine Zeit wie „10 Minuten“ im Text, bekommt der Schritt einen Timer.') +
+          'Ein Schritt pro Zeile, wahlweise mit Überschrift: „Teig rühren: Mehl und Milch verrühren.“ Steht eine Zeit wie „10 Minuten“ im Text, bekommt der Schritt einen Timer. Der Kochmodus zeigt neben jedem Schritt die Zutaten, die darin vorkommen. Brauchst du nur einen Teil, schreib die Menge dazu: „250 ml Milch einrühren“.') +
         feld("kb-f-tipps", "Tipps (optional)", '<textarea id="kb-f-tipps" class="klein" rows="3">' + wert(r && Array.isArray(r.tipps) ? r.tipps.join("\n") : "") + '</textarea>', 'Ein Tipp pro Zeile.') +
         feld("kb-f-quelle", "Herkunft (optional)", '<input id="kb-f-quelle" type="text" maxlength="200" value="' + wert(r && r.quelle) + '">') +
         (konto.name ? '<label class="haken-zeile" for="kb-f-privat"><input type="checkbox" id="kb-f-privat"' + (r && r.privat ? ' checked' : '') +
@@ -118,6 +127,13 @@ function formularLesen() {
   if (v || ru || ga) r.zeiten = zeiten;
   var beschreibung = w("kb-f-beschreibung"), tipps = zeilenParsen(w("kb-f-tipps")), quelle = w("kb-f-quelle");
   if (beschreibung) r.beschreibung = beschreibung.replace(/\s*\n\s*/g, " ");
+  /* Feste Zutaten eines Schritts behalten, solange sein Text gleich bleibt. Mengen kommen immer aus der aktuellen Zutatenliste. */
+  schritteVon(zustand.formVorlage || {}).forEach(function (s) {
+    if (!Array.isArray(s.zutaten)) return;
+    schritte.forEach(function (neu) {
+      if (neu.text === s.text && (neu.titel || "") === (s.titel || "") && !neu.zutaten && ortGleich(s.zutaten, zustand.formVorlage, schritte)) neu.zutaten = s.zutaten;
+    });
+  });
   if (tipps.length) r.tipps = tipps;
   if (quelle) r.quelle = quelle;
   if (zustand.formBild) r.bild = zustand.formBild;

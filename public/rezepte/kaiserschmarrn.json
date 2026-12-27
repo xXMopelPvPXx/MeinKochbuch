@@ -103,52 +103,117 @@
   "schritte": [
     {
       "titel": "Rosinen einweichen",
-      "text": "Die Rosinen im Rum oder Orangensaft mindestens 1 Stunde, besser über Nacht, einweichen. Vor dem Braten gut abtropfen lassen."
+      "text": "Die Rosinen im Rum oder Orangensaft mindestens 1 Stunde, besser über Nacht, einweichen. Vor dem Braten gut abtropfen lassen.",
+      "zutaten": [
+        "Rosinen",
+        "Rum (oder Orangensaft)"
+      ]
     },
     {
       "titel": "Eier trennen",
-      "text": "Die Eier trennen. Es darf kein Eigelb ins Eiweiß gelangen, sonst wird der Eischnee nicht fest. Das Eiweiß beiseitestellen."
+      "text": "Die Eier trennen. Es darf kein Eigelb ins Eiweiß gelangen, sonst wird der Eischnee nicht fest. Das Eiweiß beiseitestellen.",
+      "zutaten": [
+        "Eier (Größe L, zimmerwarm)"
+      ]
     },
     {
       "titel": "Teig rühren",
-      "text": "Eigelbe mit Zucker, Vanillezucker und einer Prise Salz schaumig und hellgelb schlagen. Das Mehl nach und nach einrühren, dann die Milch zugeben und alles zu einem glatten Teig verrühren. Nicht länger rühren als nötig."
+      "text": "Eigelbe mit Zucker, Vanillezucker und einer Prise Salz schaumig und hellgelb schlagen. Das Mehl nach und nach einrühren, dann die Milch zugeben und alles zu einem glatten Teig verrühren. Nicht länger rühren als nötig.",
+      "zutaten": [
+        {
+          "name": "Eigelbe",
+          "menge": 4,
+          "aus": 2
+        },
+        "Zucker",
+        "Vanillezucker (oder Mark einer halben Vanilleschote)",
+        {
+          "name": "Salz",
+          "menge": "1 Prise"
+        },
+        "Weizenmehl Type 405",
+        "Vollmilch"
+      ]
     },
     {
       "titel": "Teig ruhen lassen",
       "text": "Den Teig 20 bis 30 Minuten bei Raumtemperatur ruhen lassen.",
-      "timer": 25
+      "timer": 25,
+      "zutaten": []
     },
     {
       "titel": "Eischnee schlagen",
-      "text": "Das Eiweiß mit einer Prise Salz erst langsam, dann schneller schlagen, bis es glänzt und feste Spitzen bildet."
+      "text": "Das Eiweiß mit einer Prise Salz erst langsam, dann schneller schlagen, bis es glänzt und feste Spitzen bildet.",
+      "zutaten": [
+        {
+          "name": "Eiweiß",
+          "menge": 4,
+          "aus": 2
+        },
+        {
+          "name": "Salz",
+          "menge": "1 Prise"
+        }
+      ]
     },
     {
       "titel": "Eischnee unterheben",
-      "text": "Den Eischnee in zwei Portionen mit dem Teigschaber von unten nach oben unterheben, bis keine größeren weißen Schlieren mehr zu sehen sind. Nicht übermischen."
+      "text": "Den Eischnee in zwei Portionen mit dem Teigschaber von unten nach oben unterheben, bis keine größeren weißen Schlieren mehr zu sehen sind. Nicht übermischen.",
+      "zutaten": [
+        {
+          "name": "Teig",
+          "aus": 3
+        },
+        {
+          "name": "Eischnee",
+          "aus": 5
+        }
+      ]
     },
     {
       "titel": "Unterseite anbraten",
       "text": "Die Butter zum Braten in der Pfanne bei mittlerer Hitze schmelzen, bis sie leicht bräunt. Den Teig hineingießen, gleichmäßig verteilen und die abgetropften Rosinen darüberstreuen. 3 bis 5 Minuten braten, bis die Unterseite goldbraun ist.",
-      "timer": 4
+      "timer": 4,
+      "zutaten": [
+        "Butter zum Braten",
+        {
+          "name": "Teig mit Eischnee",
+          "aus": 6
+        },
+        {
+          "name": "Rumrosinen",
+          "aus": 1
+        }
+      ]
     },
     {
       "titel": "Mit Deckel garen",
       "text": "Die Hitze auf niedrig stellen, den Deckel auflegen und 5 bis 8 Minuten garen, bis die Oberseite fast fest ist. Nicht zu heiß werden lassen, sonst verbrennt der Boden, bevor der Teig durch ist.",
-      "timer": 6
+      "timer": 6,
+      "zutaten": []
     },
     {
       "titel": "Wenden",
       "text": "Den Fladen mit dem Pfannenwender in vier Viertel teilen und jedes Stück einzeln wenden. Das geht leichter als den ganzen Fladen. Die zweite Seite 2 bis 3 Minuten goldbraun backen.",
-      "timer": 2.5
+      "timer": 2.5,
+      "zutaten": []
     },
     {
       "titel": "Zerreißen und karamellisieren",
       "text": "Den Schmarrn mit zwei Gabeln oder zwei Pfannenwendern in mundgerechte Stücke reißen. Butter und Zucker zum Karamellisieren zugeben und unter Wenden 2 bis 3 Minuten bei mittlerer Hitze karamellisieren, bis die Stücke goldbraun und leicht knusprig sind.",
-      "timer": 2.5
+      "timer": 2.5,
+      "zutaten": [
+        "Butter zum Karamellisieren",
+        "Zucker zum Karamellisieren"
+      ]
     },
     {
       "titel": "Servieren",
-      "text": "Sofort mit Puderzucker bestäuben und warm servieren, klassisch mit Apfelmus oder Zwetschgenröster."
+      "text": "Sofort mit Puderzucker bestäuben und warm servieren, klassisch mit Apfelmus oder Zwetschgenröster.",
+      "zutaten": [
+        "Puderzucker",
+        "Apfelmus oder Zwetschgenröster"
+      ]
     }
   ],
   "tipps": [

@@ -1,5 +1,4 @@
 import { renderAnmeldung } from "./anmeldung.js";
-import { wach, wachAnzeigen, wachHolen } from "./bildschirm.js";
 import { app, wurzelEl } from "./dom.js";
 import { eingebautIds } from "./eingebaut.js";
 import {
@@ -9,7 +8,7 @@ import {
 import { fotoVorschau } from "./formular.js";
 import { bildOk, bildVerkleinern } from "./foto.js";
 import { alleZutaten, esc, heute, schritteVon, zutatZeile } from "./hilfen.js";
-import { koch, overlayAuf, overlayZu, renderKoch } from "./kochmodus.js";
+import { koch, kochOeffnen, kochRezept, overlayAuf, overlayZu, renderKoch } from "./kochmodus.js";
 import { einstellungen, einstellungenAnwenden, renderKonto } from "./konto.js";
 import { meldung } from "./meldung.js";
 import { gehe } from "./navigation.js";
@@ -20,8 +19,10 @@ import { anmeldungNoetig, konto, kopf } from "./server.js";
 import { dateiSpeichern, exportieren, importieren } from "./sicherung.js";
 import { schreiben } from "./speicher.js";
 import { kopieren, rezeptText, textKopieren } from "./teilen.js";
-import { themaAnzeigen } from "./thema.js";
-import { alleTimerAnzeigen } from "./timer.js";
+import {
+  alarmAus, timerLaeuft, timerOrt, timerPause, timerPlus, timerStarten,
+  timerStoppen, timerWeiter
+} from "./timer.js";
 import { renderListe } from "./uebersicht.js";
 import { zustand } from "./zustand.js";
 
@@ -105,8 +106,9 @@ export function aktion(name, el) {
       einkaufSpeichern();
       renderEinkauf(false);
       break;
+    case "mehr":
     case "teilen":
-      var teilenFeld = document.getElementById("kb-teilen");
+      var teilenFeld = document.getElementById(name === "mehr" ? "kb-mehr-feld" : "kb-teilen");
       if (teilenFeld) {
         teilenFeld.hidden = !teilenFeld.hidden;
         el.setAttribute("aria-expanded", teilenFeld.hidden ? "false" : "true");
@@ -143,35 +145,46 @@ export function aktion(name, el) {
       if (!r) break;
       var erledigt = zustand.schritte[r.id] || {}, anzahl = schritteVon(r).length, start = 0;
       while (start < anzahl - 1 && erledigt[start]) start++;
-      koch.i = start;
-      renderKoch();
-      if ("wakeLock" in navigator && !wach.gewuenscht) {
-        try {
-          wachHolen().then(function (ok) {
-            if (ok) { wach.gewuenscht = true; koch.wach = true; }
-            wachAnzeigen();
-          });
-        } catch (e) {}
-      }
+      kochOeffnen(r.id, start);
       break;
     case "koch-weiter":
-      if (!r) break;
-      zustand.schritte[r.id][koch.i] = true;
+      var kr = kochRezept();
+      if (!kr) break;
+      (zustand.schritte[kr.id] = zustand.schritte[kr.id] || {})[koch.i] = true;
       var ziel = document.getElementById("kb-schritte");
-      if (ziel) ziel.innerHTML = schritteHtml(r);
-      if (koch.i >= schritteVon(r).length - 1) {
+      if (ziel && r === kr) ziel.innerHTML = schritteHtml(kr);
+      if (koch.i >= schritteVon(kr).length - 1) {
         overlayZu();
-        alleTimerAnzeigen();
         meldung("Alle Schritte geschafft. Guten Appetit!");
       } else {
         koch.i++;
-        renderKoch();
+        renderKoch("vor");
       }
       break;
     case "koch-zurueck":
       koch.i--;
-      renderKoch();
+      renderKoch("zurueck");
       break;
+    case "koch-gehe":
+      var nach = +el.getAttribute("data-wert"), richtung = nach > koch.i ? "vor" : "zurueck";
+      if (nach === koch.i) break;
+      koch.i = nach;
+      renderKoch(richtung);
+      break;
+    case "timer-knopf":
+      if (!timerLaeuft(el.getAttribute("data-timer"))) { timerStarten(el.getAttribute("data-timer"), +el.getAttribute("data-minuten")); break; }
+      /* läuft schon: zurück in den Kochmodus */
+    case "timer-oeffnen":
+      var ort = timerOrt(el.getAttribute("data-timer"));
+      alarmAus(el.getAttribute("data-timer"));
+      if (ort) kochOeffnen(ort.rezept.id, ort.schritt);
+      else timerStoppen(el.getAttribute("data-timer"));
+      break;
+    case "timer-start": timerStarten(el.getAttribute("data-timer"), +el.getAttribute("data-minuten")); break;
+    case "timer-pause": timerPause(el.getAttribute("data-timer")); break;
+    case "timer-weiter": timerWeiter(el.getAttribute("data-timer")); break;
+    case "timer-plus": timerPlus(el.getAttribute("data-timer")); break;
+    case "timer-stopp": timerStoppen(el.getAttribute("data-timer")); break;
     case "stern":
       if (!r) break;
       var wert = +el.getAttribute("data-wert") || 0, eintrag = pers(r.id);
@@ -200,7 +213,6 @@ export function aktion(name, el) {
       var wahl = el.getAttribute("data-wert");
       if (wahl === "dark" || wahl === "light") { wurzelEl.setAttribute("data-theme", wahl); schreiben("kb-thema", wahl); }
       else { wurzelEl.removeAttribute("data-theme"); schreiben("kb-thema", ""); }
-      themaAnzeigen();
       renderKonto();
       break;
     case "set-bewegung":

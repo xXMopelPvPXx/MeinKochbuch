@@ -15,5 +15,7 @@ export var zustand = {
   gezeigt: null,
   ersterAufruf: true,
   formBild: "",
+  formVorlage: null,
+  kochAlle: false,
   anmeldeModus: "anmelden"
 };

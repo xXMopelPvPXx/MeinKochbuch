@@ -1,94 +1,103 @@
-/* ---------- Größere Bilder, Großansicht, Kochmodus, eigene Notizen ---------- */
-.titelbild { aspect-ratio: 16 / 9; max-height: 640px; }
-.bild-knopf { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.monogramm { width: 116px; height: 116px; border-radius: 24px; font-size: 58px; }
-.overlay {
-  position: fixed; inset: 0; z-index: 40;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-  background: color-mix(in oklab, var(--bg) 72%, transparent);
-  -webkit-backdrop-filter: blur(26px) saturate(1.4);
-  backdrop-filter: blur(26px) saturate(1.4);
-  overflow: auto;
-}
-.lichtkasten img {
-  max-width: 100%; max-height: calc(100vh - 120px);
-  border-radius: 20px;
-  box-shadow: 0 30px 70px -30px var(--shadow-deep);
-  object-fit: contain;
-}
-.lichtkasten .knopf { align-self: flex-end; }
+/* ---------- Kochmodus: füllt den ganzen Bildschirm, links die Zutaten des Schritts ---------- */
+.overlay.kochmodus { background: var(--bg); overflow: hidden; animation: hoch 0.28s var(--schwung); }
+@keyframes hoch { from { opacity: 0; transform: translateY(24px); } }
 .koch {
-  width: min(780px, 100%);
-  min-height: min(660px, 100%);
-  display: flex; flex-direction: column; gap: 20px;
-  padding: 26px;
-  border-radius: 28px;
-  background: color-mix(in oklab, var(--surface) 82%, transparent);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glanz), 0 30px 70px -34px var(--shadow-deep);
+  height: 100%; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.koch-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.koch-rezept { font-size: 14px; color: var(--muted); }
-.koch-zaehler { font-family: var(--font-serif); font-size: 28px; line-height: 1.1; }
-.koch progress {
-  width: 100%; height: 6px;
-  -webkit-appearance: none; appearance: none;
-  border: 0; border-radius: 999px; overflow: hidden;
-  background: var(--surface-2);
+.koch-kopf { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 24px; background: var(--kobalt); color: var(--auf-kobalt); }
+.koch-kopf .knopf { background: none; border-color: currentColor; color: inherit; }
+.koch-rezept { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: 16px; }
+.koch-rezept b { font-family: var(--schild); font-size: 24px; font-weight: 800; line-height: 1.15; }
+.koch-leiste { display: flex; background: var(--kobalt); padding: 0 20px 10px; }
+.koch-leiste button { flex: 1; height: 24px; padding: 0 3px; border: 0; background: none; cursor: pointer; }
+.koch-leiste button::before { content: ""; display: block; height: 8px; border-radius: 4px; background: #fff; opacity: 0.28; transition: opacity 0.25s, background-color 0.25s; }
+.koch-leiste .war::before { opacity: 0.8; }
+.koch-leiste .ist::before { opacity: 1; background: var(--dotter); }
+.koch-leiste button:focus-visible { outline-color: #fff; outline-offset: -2px; }
+.koch-mitte { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(270px, 34%) minmax(0, 1fr); }
+.koch-zutaten { overflow: auto; padding: 30px 28px; background: var(--flaeche); border-right: 1px solid var(--linie); }
+.koch-zutaten h3 { font-size: 18px; font-weight: 650; color: var(--muted); }
+.koch-liste { list-style: none; margin: 8px 0 0; padding: 0; }
+.koch-liste li { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 0 14px; align-items: baseline; padding: 11px 0; font-size: 20px; line-height: 1.3; }
+.koch-liste li + li { border-top: 1px solid var(--linie); }
+.koch-liste .menge { max-width: 7em; font-family: var(--schild); font-size: 28px; font-weight: 800; color: var(--akzent); }
+.koch-liste .vorbereitet .menge { color: inherit; }
+.koch-liste small { display: block; font-size: 16px; color: var(--muted); }
+.koch-leer { margin-top: 8px; font-size: 20px; }
+.koch-alle { margin-top: 26px; }
+.koch-alle summary { min-height: 44px; display: flex; align-items: center; font-size: 17px; font-weight: 650; color: var(--akzent); cursor: pointer; }
+.koch-alle summary::after { content: ""; width: 9px; height: 9px; margin: -4px 0 0 10px; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.koch-alle[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.koch-liste.klein li { padding: 6px 0; font-size: 17px; }
+.koch-liste.klein .menge { font-size: 19px; color: inherit; }
+.koch-schritt { overflow: auto; padding: 30px 48px; display: flex; flex-direction: column; align-items: flex-start; justify-content: safe center; }
+.koch-schritt.vor { animation: von-rechts 0.28s var(--schwung); }
+.koch-schritt.zurueck { animation: von-links 0.28s var(--schwung); }
+@keyframes von-rechts { from { opacity: 0; transform: translateX(36px); } }
+@keyframes von-links { from { opacity: 0; transform: translateX(-36px); } }
+.koch-zaehler { font-size: 18px; color: var(--muted); }
+.koch h2 { margin-top: 4px; font-size: clamp(38px, 5vw, 64px); line-height: 1; color: var(--akzent); }
+.koch-text { margin-top: 18px; max-width: 34em; font-size: clamp(22px, 2.3vw, 28px); line-height: 1.45; }
+.koch-hinweis { margin-top: 12px; font-size: 17px; color: var(--muted); }
+.koch-fuss { display: flex; gap: 12px; padding: 14px 24px; background: var(--flaeche); border-top: 1px solid var(--linie); }
+.koch-fuss .knopf { flex: 1; min-height: 60px; font-size: 20px; }
+.koch-fuss .haupt { flex: 2; }
+
+/* ---------- Timer ---------- */
+.timer-feld { margin-top: 28px; }
+.timer-feld > .knopf { min-height: 60px; padding-inline: 24px; font-size: 20px; }
+.timer-feld.laeuft, .timer-feld.pause, .timer-feld.fertig { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 14px 18px 14px 24px; border-radius: 16px; background: var(--dotter); color: var(--auf-dotter); }
+.timer-feld.fertig { background: var(--tomate); color: var(--auf-tomate); }
+.timer-feld .timer-zeit { font-family: var(--schild); font-size: 60px; font-weight: 900; line-height: 1; min-width: 2.3em; }
+.timer-zeit { font-variant-numeric: tabular-nums; }
+.timer-feld.pause .timer-zeit { opacity: 0.6; }
+.timer-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.timer-knoepfe .knopf { background: none; border-color: currentColor; color: inherit; }
+.timer-leiste {
+  position: fixed; z-index: 30;
+  left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(520px, 100% - 32px); max-height: 40dvh; overflow: auto;
+  display: grid; gap: 8px;
 }
-.koch progress::-webkit-progress-bar { background: var(--surface-2); }
-.koch progress::-webkit-progress-value { background: var(--ink); border-radius: 999px; }
-.koch progress::-moz-progress-bar { background: var(--ink); }
-.koch-inhalt { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
-.koch-inhalt h2 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(34px, 6vw, 52px); line-height: 1.02; letter-spacing: -0.02em; }
-.koch-text { font-size: clamp(21px, 3.4vw, 27px); line-height: 1.45; }
-.koch-zutaten summary { cursor: pointer; font-size: 15px; font-weight: 600; }
-.koch-zutaten ul { margin: 10px 0 0; padding-left: 1.1em; columns: 2; column-gap: 28px; font-size: 15.5px; }
-.koch-zutaten li { break-inside: avoid; margin-bottom: 4px; }
-.koch-fuss { display: flex; gap: 10px; }
-.koch-fuss .knopf { flex: 1; justify-content: center; padding: 14px; font-size: 16px; }
-.koch-fuss .knopf:disabled { opacity: 0.4; cursor: default; }
-.persoenlich {
-  display: grid; gap: 14px;
-  margin-top: 24px;
-  padding: 26px 28px;
-  border-radius: 24px;
-  background: color-mix(in oklab, var(--surface) 48%, transparent);
-  -webkit-backdrop-filter: blur(30px) saturate(1.8);
-  backdrop-filter: blur(30px) saturate(1.8);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glanz), 0 22px 48px -26px var(--shadow-deep);
+.timer-eintrag { display: flex; border-radius: 14px; background: var(--dotter); color: var(--auf-dotter); box-shadow: var(--schatten); animation: rein 0.25s var(--schwung); }
+.timer-eintrag.fertig { background: var(--tomate); color: var(--auf-tomate); }
+.timer-oeffnen, .timer-weg { min-height: 58px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 14px; }
+.timer-oeffnen { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 16px; text-align: left; }
+.timer-oeffnen:focus-visible, .timer-weg:focus-visible { outline-color: currentColor; outline-offset: -5px; }
+.timer-eintrag .timer-zeit { white-space: nowrap; hyphens: none; font-family: var(--schild); font-size: 28px; font-weight: 900; line-height: 1; }
+.timer-eintrag.pause .timer-zeit { opacity: 0.6; }
+.timer-name { min-width: 0; display: grid; font-size: 15px; line-height: 1.25; }
+.timer-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer-name b { font-size: 17px; }
+.timer-weg { width: 54px; display: grid; place-items: center; }
+.koch-timer { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px; }
+.koch-timer:empty { display: none; }
+.koch-timer .timer-eintrag { flex: 0 1 340px; box-shadow: none; }
+.toast {
+  position: fixed; z-index: 60;
+  top: calc(16px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 12px 12px 12px 20px; border-radius: 14px;
+  background: var(--tomate); color: var(--auf-tomate); font-weight: 700; box-shadow: var(--schatten);
 }
-.persoenlich h2 { font-family: var(--font-serif); font-weight: 400; font-size: 30px; line-height: 1.1; }
-.sterne { display: flex; align-items: center; gap: 2px; }
-.sterne button {
-  width: 38px; height: 38px; padding: 0;
-  border: 0; border-radius: 50%;
-  background: none;
-  color: var(--kat-ink);
-  display: grid; place-items: center;
-  cursor: pointer;
+.toast span { flex: 1 1 auto; }
+.toast button { min-height: 44px; padding: 6px 16px; border: 2px solid currentColor; border-radius: 10px; background: none; color: inherit; font-weight: 700; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .koch-kopf { padding: 10px 16px; }
+  .koch-kopf .knopf span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .koch-rezept b { font-size: 21px; }
+  .koch-leiste { padding: 0 13px 6px; }
+  .koch-mitte { display: block; overflow: auto; }
+  .koch-zutaten { overflow: visible; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--linie); }
+  .koch-liste li { padding: 7px 0; font-size: 18px; }
+  .koch-liste .menge { font-size: 23px; }
+  .koch-alle { margin-top: 8px; }
+  .koch-schritt { overflow: visible; padding: 22px 18px 30px; }
+  .koch-fuss { padding: 10px 16px; }
+  .koch-timer { padding: 8px 16px; }
+  .koch-timer .timer-eintrag { flex: 1 1 100%; }
+  .timer-feld.laeuft, .timer-feld.pause, .timer-feld.fertig { width: 100%; }
 }
-.sterne button[aria-pressed="true"] svg { fill: currentColor; }
-.sterne-text { margin-left: 8px; font-size: 14px; color: var(--muted); }
-.gekocht { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14.5px; color: var(--muted); }
-.persoenlich textarea {
-  width: 100%;
-  font: inherit; font-size: 16px; line-height: 1.5;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  padding: 11px 13px;
-  resize: vertical;
-}
-.persoenlich textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-@media (max-width: 520px) {
-  .monogramm { width: 88px; height: 88px; border-radius: 18px; font-size: 44px; }
-  .titelbild { aspect-ratio: 4 / 3; }
-  .koch { padding: 20px 18px; border-radius: 24px; min-height: 100%; }
-  .koch-zutaten ul { columns: 1; }
-  .persoenlich { padding: 22px 18px; border-radius: 22px; }
-}
-@media print { .overlay, .persoenlich, .thema, .teilen-feld { display: none !important; } }

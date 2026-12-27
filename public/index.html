@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mein Kochbuch</title>
+<meta name="theme-color" content="#1d3f94">
+<meta name="robots" content="noindex">
 <meta name="description" content="Eigene Rezepte mit Portionsrechner, Schritt-Timern und Textexport.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="preload" href="schrift/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schrift/sofia-sans-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/grundlagen.css">
 <link rel="stylesheet" href="css/uebersicht.css">
 <link rel="stylesheet" href="css/rezept.css">
-<link rel="stylesheet" href="css/effekte.css">
 <link rel="stylesheet" href="css/verwaltung.css">
 <link rel="stylesheet" href="css/kochmodus.css">
-<link rel="stylesheet" href="css/konto.css">
+<link rel="stylesheet" href="css/druck.css">
 <script src="js/thema-frueh.js"></script>
 <script type="module" src="js/start.js"></script>
 </head>
@@ -23,11 +23,12 @@
   <div class="kb-inner" id="kb-app">
     <noscript><p>Für dieses Kochbuch muss JavaScript aktiviert sein.</p></noscript>
   </div>
-  <button type="button" class="thema" id="kb-thema" aria-label="Design wechseln"></button>
   <button type="button" class="konto-knopf" id="kb-konto" aria-label="Konto und Einstellungen"></button>
   <div class="overlay" id="kb-overlay" hidden></div>
+  <div class="timer-leiste" id="kb-timer" role="region" aria-label="Laufende Timer" hidden></div>
   <div class="toast" id="kb-toast" role="alert" hidden>
     <span id="kb-toast-text"></span>
+    <button type="button" id="kb-toast-schritt" data-aktion="timer-oeffnen">Zum Schritt</button>
     <button type="button" id="kb-toast-ok">OK</button>
   </div>
 </div>

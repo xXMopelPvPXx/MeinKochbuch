@@ -16,8 +16,6 @@ export var ICON = {
   zuruecksetzen: svg('<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v5h5"/>', 16),
   minus: svg('<path d="M6 12h12"/>', 16, 2),
   plus: svg('<path d="M6 12h12M12 6v12"/>', 16, 2),
-  sonne: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>', 20),
-  mond: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', 20),
   herz: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', 16),
   herzKlein: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', 14, 2.2),
   korb: svg('<path d="M3 4h2l2.2 10.5h10.3L19.5 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>', 16),
@@ -25,6 +23,10 @@ export var ICON = {
   muell: svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>', 16),
   sichern: svg('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>', 16),
   laden: svg('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>', 16),
+  schliessen: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>', 16, 2.2),
+  pause: svg('<path d="M9 6v12M15 6v12"/>', 16, 2.4),
+  abspielen: svg('<path d="M8 5.5l10.5 6.5L8 18.5z"/>', 16),
+  mehr: svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>', 16, 3.4),
   kamera: svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 16),
   teilen: svg('<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.2 10.8l7-4M8.2 13.2l7 4"/>', 16)
 };

@@ -65,34 +65,75 @@
   "schritte": [
     {
       "titel": "Ofen vorheizen",
-      "text": "Den Backofen auf 200 °C Ober-/Unterhitze (180 °C Umluft) vorheizen. Den Blätterteig etwa 10 Minuten vorher aus dem Kühlschrank nehmen."
+      "text": "Den Backofen auf 200 °C Ober-/Unterhitze (180 °C Umluft) vorheizen. Den Blätterteig etwa 10 Minuten vorher aus dem Kühlschrank nehmen.",
+      "zutaten": [
+        "Rolle Blätterteig aus dem Kühlregal (ca. 275 g)"
+      ]
     },
     {
       "titel": "Füllung vorbereiten",
       "text": "Die Äpfel schälen, entkernen und in kleine Würfel schneiden. Mit Zucker, Zimt und Zitronensaft in einem kleinen Topf 3 bis 4 Minuten dünsten, bis sie leicht weich sind. Kurz abkühlen lassen und überschüssigen Saft abgießen.",
-      "timer": 4
+      "timer": 4,
+      "zutaten": [
+        "säuerliche Äpfel (z. B. Boskop oder Elstar, ca. 300 g)",
+        "Zucker",
+        "Zimt",
+        "Zitronensaft"
+      ]
     },
     {
       "titel": "Teig schneiden",
-      "text": "Den Blätterteig entrollen und in 8 gleich große Rechtecke schneiden."
+      "text": "Den Blätterteig entrollen und in 8 gleich große Rechtecke schneiden.",
+      "zutaten": [
+        {
+          "name": "Rolle Blätterteig",
+          "menge": 1,
+          "aus": 1
+        }
+      ]
     },
     {
       "titel": "Füllen und verschließen",
-      "text": "Auf eine Hälfte jedes Rechtecks etwa 1 EL Füllung geben, dabei einen Rand frei lassen. Die Ränder mit etwas Wasser bestreichen, die andere Hälfte darüberklappen und die Ränder mit einer Gabel fest andrücken."
+      "text": "Auf eine Hälfte jedes Rechtecks etwa 1 EL Füllung geben, dabei einen Rand frei lassen. Die Ränder mit etwas Wasser bestreichen, die andere Hälfte darüberklappen und die Ränder mit einer Gabel fest andrücken.",
+      "zutaten": [
+        {
+          "name": "Teigstücke",
+          "menge": 8,
+          "aus": 3
+        },
+        {
+          "name": "Füllung",
+          "menge": "je 1 EL",
+          "aus": 2
+        },
+        {
+          "name": "Wasser",
+          "menge": "etwas",
+          "notiz": "für die Ränder"
+        }
+      ]
     },
     {
       "titel": "Einschneiden und bestreichen",
-      "text": "Die Taschen auf das Backblech setzen und die Oberseite zwei- bis dreimal leicht einschneiden, damit Dampf entweichen kann. Eigelb mit Milch verquirlen und die Taschen damit bestreichen."
+      "text": "Die Taschen auf das Backblech setzen und die Oberseite zwei- bis dreimal leicht einschneiden, damit Dampf entweichen kann. Eigelb mit Milch verquirlen und die Taschen damit bestreichen.",
+      "zutaten": [
+        "Eigelb",
+        "Milch"
+      ]
     },
     {
       "titel": "Backen",
       "text": "Auf der mittleren Schiene 15 bis 20 Minuten backen, bis die Taschen aufgegangen und goldbraun sind.",
-      "timer": 15
+      "timer": 15,
+      "zutaten": []
     },
     {
       "titel": "Abkühlen und bestäuben",
       "text": "Etwa 10 Minuten abkühlen lassen, die Füllung ist sehr heiß. Vor dem Servieren mit Puderzucker bestäuben.",
-      "timer": 10
+      "timer": 10,
+      "zutaten": [
+        "Puderzucker zum Bestäuben"
+      ]
     }
   ],
   "tipps": [

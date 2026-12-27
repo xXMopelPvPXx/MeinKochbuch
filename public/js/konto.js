@@ -40,7 +40,7 @@ export function renderKonto(statusText) {
     '</div>' +
     '<div class="fenster-teil"><h3>Darstellung</h3>' +
       '<div class="einstellung"><span>Design</span>' + segment("set-thema", themaWahl(), [["system", "System"], ["light", "Hell"], ["dark", "Dunkel"]]) + '</div>' +
-      '<div class="einstellung"><span>Bewegter Hintergrund</span>' + segment("set-bewegung", einstellungen.bewegung === false ? "aus" : "an", [["an", "An"], ["aus", "Aus"]]) + '</div>' +
+      '<div class="einstellung"><span>Animationen</span>' + segment("set-bewegung", einstellungen.bewegung === false ? "aus" : "an", [["an", "An"], ["aus", "Aus"]]) + '</div>' +
       '<div class="einstellung"><span>Große Schrift</span>' + segment("set-gross", einstellungen.gross === true ? "an" : "aus", [["an", "An"], ["aus", "Aus"]]) + '</div>' +
     '</div>';
   if (konto.name) {

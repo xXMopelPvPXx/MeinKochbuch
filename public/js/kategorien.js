@@ -11,6 +11,12 @@ var KAT_FARBEN = {
   "Getränke": "#7a5aa8"
 };
 export function katFarbe(k) { return KAT_FARBEN[k] || "#6b7a72"; }
+/* Rezepte ohne Foto bekommen ein Geschirrtuch in der Farbe ihrer Kategorie. Das Muster hängt an der id, bleibt also gleich. */
+export function tuch(id) {
+  var n = 0;
+  for (var i = 0; i < id.length; i++) n = (n * 17 + id.charCodeAt(i)) % 9973;
+  return "tuch tuch-" + (n % 4 + 1);
+}
 export function farbenSetzen(wurzel) {
   Array.prototype.forEach.call(wurzel.querySelectorAll("[data-kat]"), function (el) {
     el.style.setProperty("--kat", el.getAttribute("data-kat"));
