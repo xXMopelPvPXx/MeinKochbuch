@@ -4,8 +4,8 @@ import { eigene, eigeneSetzen, hochladen, istEigen, sauber } from "./rezepte.js"
 import { lesen } from "./speicher.js";
 import { zustand } from "./zustand.js";
 
-/* Auf einem eigenen Server (z. B. Raspberry Pi mit server.py) liegen eigene Rezepte zentral für alle */
-export var konto = { noetig: false, name: null, schluessel: null, token: lesen("kb-token", "") };
+/* Auf einem eigenen Server (Cloudflare oder Raspberry Pi mit server.py) liegen eigene Rezepte zentral für alle */
+export var konto = { noetig: false, familiencode: false, name: null, schluessel: null, token: lesen("kb-token", "") };
 if (typeof konto.token !== "string") konto.token = "";
 export function kopf(extra) {
   var h = extra || {};
@@ -36,7 +36,13 @@ export var server = false;
 export function serverLaden() {
   var erstesMal = !server;
   fetch("api/rezepte", { cache: "no-store", headers: kopf() }).then(function (antwort) {
-    if (antwort.status === 401) { anmeldungNoetig(); throw new Error("anmelden"); }
+    if (antwort.status === 401) {
+      return antwort.json().catch(function () { return {}; }).then(function (d) {
+        konto.familiencode = !!d.familiencode;
+        anmeldungNoetig();
+        throw new Error("anmelden");
+      });
+    }
     if (!antwort.ok) throw new Error("kein Server");
     return antwort.json();
   }).then(function (d) {

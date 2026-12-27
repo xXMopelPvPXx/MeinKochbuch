@@ -4,3 +4,9 @@ daten/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Cloudflare
+node_modules/
+.cloudflare/
+dist/
+.env*

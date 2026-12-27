@@ -17,6 +17,8 @@ function neueId(titel) {
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
   if (!basis || reserviert(basis)) basis = "rezept-" + (basis || "neu");
+  /* Mit Konten kann ein privates Rezept anderer die id schon belegen, ohne dass man es sieht */
+  if (konto.name) basis += "-" + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).slice(0, 5);
   var id = basis, n = 2;
   while (rezeptNachId(id)) id = basis + "-" + (n++);
   return id;

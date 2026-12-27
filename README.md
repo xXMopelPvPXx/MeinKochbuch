@@ -1,6 +1,6 @@
 # Mein Kochbuch auf dem Raspberry Pi
 
-Kochbuch mit Konten, eigenen Rezepten, Einkaufsliste, Timern und Kochmodus. Es braucht kein Build-Werkzeug.
+Kochbuch mit Konten, eigenen Rezepten, Einkaufsliste, Timern und Kochmodus. Die Seite selbst braucht kein Build-Werkzeug. Sie läuft bei Cloudflare oder auf einem Raspberry Pi.
 
 ## Aufbau
 
@@ -10,7 +10,10 @@ Kochbuch mit Konten, eigenen Rezepten, Einkaufsliste, Timern und Kochmodus. Es b
   - `js/`: ein Modul pro Bereich, `start.js` ist der Einstieg
   - `rezepte/`: eine JSON-Datei pro eingebautem Rezept, `liste.json` legt fest, welche geladen werden
 - `server/server.py`: liefert `public/` aus, verwaltet Konten und speichert eigene Rezepte
-- `docker-compose.yml`: startet den Server als Docker-Container
+- `docker-compose.yml`: startet diesen Server als Docker-Container auf dem Pi
+- `cloudflare/`: derselbe Server für Cloudflare, `worker.js` mit der API und `tabellen.js` mit der Datenbank
+- `cloudflare.config.ts`: Einstellungen für Cloudflare
+- `test/`: prüft die API der Cloudflare-Fassung
 - `daten/`: entsteht beim ersten Speichern und gehört nicht ins Repo
 
 ### Wo liegt was in `js/`
@@ -39,7 +42,38 @@ Eine Datei in `public/rezepte/` kopieren, umbenennen und anpassen, dann den Name
 python3 server/server.py
 ```
 
-Danach `http://localhost:8090` öffnen. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
+Danach `http://localhost:8090` öffnen. Konten und Rezepte landen dabei in `daten/`. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
+
+## Bei Cloudflare veröffentlichen
+
+Braucht Node.js ab Version 22.19 und ein kostenloses Cloudflare-Konto.
+
+1. Datei `.env` mit einem langen Familiencode anlegen. Nur wer ihn kennt, kann ein Konto anlegen. Die Datei bleibt auf dem Rechner und kommt nicht ins Repo.
+
+   ```
+   FAMILIENCODE=hier-einen-langen-code-eintragen
+   ```
+
+2. Anmelden und hochladen:
+
+   ```
+   npm install
+   npx cf auth login
+   npm run deploy -- --secrets-file .env
+   ```
+
+   Die Datenbank `kochbuch` entsteht beim ersten Hochladen, die Tabellen beim ersten Aufruf.
+
+Für spätere Änderungen an der Seite reicht `npm run deploy`. Konten und Rezepte bleiben dabei erhalten.
+
+Lokal ausprobieren: `npm run dev`. Tests laufen in einem zweiten Terminal mit `npm test`.
+
+Unterschiede zum Pi:
+
+- Neue Konten brauchen den Familiencode.
+- Nach zehn falschen Versuchen ist die Anmeldung für 15 Minuten gesperrt.
+- Ein neues Passwort meldet alle anderen Geräte ab.
+- Konten vom Pi lassen sich nicht übernehmen, jeder legt sein Konto neu an. Eigene Rezepte wandern über „Sicherung speichern“ und „Rezepte einspielen“ mit.
 
 ## Auf dem Pi einrichten
 

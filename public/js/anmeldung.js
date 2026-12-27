@@ -20,6 +20,8 @@ export function renderAnmeldung(fehlerText) {
         feld("kb-a-name", "Name", '<input id="kb-a-name" type="text" maxlength="30" autocomplete="username">') +
         feld("kb-a-passwort", "Passwort", '<input id="kb-a-passwort" type="password" maxlength="200" autocomplete="' +
           (neu ? 'new-password' : 'current-password') + '">', neu ? 'Mindestens 6 Zeichen.' : '') +
+        (neu && konto.familiencode ? feld("kb-a-code", "Familiencode", '<input id="kb-a-code" type="text" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false">',
+          'Den Code bekommst du von der Person, die dir das Kochbuch geschickt hat.') : '') +
         '<p class="fehlertext" id="kb-a-fehler" role="alert">' + esc(fehlerText || "") + '</p>' +
         '<div class="formular-knoepfe">' +
           '<button type="submit" class="knopf haupt">' + (neu ? 'Konto anlegen' : 'Anmelden') + '</button>' +
@@ -33,15 +35,17 @@ app.addEventListener("submit", function (e) {
   e.preventDefault();
   var name = document.getElementById("kb-a-name").value.trim();
   var passwort = document.getElementById("kb-a-passwort").value;
+  var code = document.getElementById("kb-a-code");
   function fehler(text) {
     var f = document.getElementById("kb-a-fehler");
     if (f) f.textContent = text;
   }
   if (!name || !passwort) { fehler("Bitte Name und Passwort eingeben."); return; }
+  if (code && !code.value.trim()) { fehler("Bitte den Familiencode eingeben."); return; }
   fetch("api/" + zustand.anmeldeModus, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: name, passwort: passwort })
+    body: JSON.stringify({ name: name, passwort: passwort, familiencode: code ? code.value.trim() : undefined })
   }).then(function (antwort) {
     return antwort.json().then(function (d) { return { ok: antwort.ok, d: d || {} }; });
   }).then(function (x) {
