@@ -19,8 +19,11 @@
 
     /* Fenster: Kochmodus, Konto, Umrechner, großes Foto */
     & .overlay.kommt { animation: fenster-rein 0.24s ease-out; }
+    /* Solange sich etwas bewegt, ist die Fläche fast deckend und ohne Weichzeichner, danach wird sie zu Glas */
+    & .overlay { transition: background-color 0.3s ease-out; }
+    & .overlay.glas-spaet { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: color-mix(in oklab, var(--bg) 94%, transparent); }
     & .overlay.kommt > * { animation: blatt-rein 0.42s var(--sanft); }
-    & .overlay.geht { pointer-events: none; animation: fenster-weg 0.2s ease-in forwards; }
+    & .overlay.geht { pointer-events: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: fenster-weg 0.2s ease-in forwards; }
     & .overlay.geht > * { animation: blatt-weg 0.2s ease-in forwards; }
 
     /* Kochmodus: Der neue Schritt kommt aus der Richtung, in die geblättert wird */
@@ -33,6 +36,8 @@
 
     & .timer-pille:not([hidden]):not(.fertig) { animation: pille-rein 0.4s var(--sanft); }
     & .toast:not([hidden]) { animation: hinweis-rein 0.4s var(--sanft); }
+
+    & .ohne-einzug .karten li { animation: none; }
 
     /* Knöpfe geben beim Drücken leicht nach */
     & .knopf { transition: background-color 0.15s ease, color 0.15s ease, transform 0.25s var(--sanft); }
@@ -58,6 +63,13 @@
 ::view-transition-new(kb-karte), .verwandlung::view-transition-new(kb-timer) { animation: fenster-rein 0.3s 0.08s ease-out both; }
 .karte-auf::view-transition-old(root), .karte-auf::view-transition-new(root), .karte-zu::view-transition-old(root), .karte-zu::view-transition-new(root),
 .verwandlung::view-transition-old(root), .verwandlung::view-transition-new(root) { animation-duration: 0.34s; }
+/* Der Browser mischt beide Bilder sonst in jedem Einzelbild neu zusammen. Hier bleibt das alte
+   Bild der Seite einfach stehen und das neue blendet darüber ein. */
+::view-transition-image-pair(*) { isolation: auto; }
+::view-transition-old(*), ::view-transition-new(*) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation-name: none; }
+::view-transition-new(root), ::view-transition-new(titelfoto), ::view-transition-new(kb-leiste), ::view-transition-new(kb-kopfleiste) { animation-name: fenster-rein; }
+::view-transition-old(titelfoto), ::view-transition-old(kb-leiste), ::view-transition-old(kb-kopfleiste) { animation-name: fenster-weg; }
 /* Der Timer behält seine Größe, nur die Fläche um ihn wächst */
 .timer-auf::view-transition-old(kb-timer) { width: auto; height: auto; animation-duration: 0.12s; }
 .timer-zu::view-transition-old(kb-timer) { animation-duration: 0.28s; }

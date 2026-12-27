@@ -14,7 +14,7 @@
       { g: 46, l: -14, b: -10, d: 27, k: [[0, 0, 0.95], [36, -26, 1.2], [58, -6, 1], [24, -40, 1.12]] },
       { g: 42, r: 4, b: 2, d: 22, k: [[0, 0, 1.1], [-30, -34, 0.9], [-52, -10, 1.2], [-18, -46, 1]] }
     ];
-    var TEILER = 8, farben = [], breite = 0, hoehe = 0, bild = 0, letzterStand = "", start = performance.now();
+    var TEILER = 8, farben = [], breite = 0, hoehe = 0, bild = 0, letzterStand = "", start = performance.now(), pause = 0;
     function farbenLesen() {
       var stil = getComputedStyle(huelle), neu = [];
       for (var i = 1; i <= 5; i++) {
@@ -57,6 +57,10 @@
       requestAnimationFrame(schritt);
       bild++;
       if (bild % 2) return;                                    // etwa 30 Bilder pro Sekunde genügen
+      /* Hinter einem offenen Fenster und während einer Verwandlung steht der Hintergrund still:
+         Jede Bewegung darunter müsste sonst der ganze Weichzeichner darüber neu berechnen. */
+      if (!overlay.hidden || wurzelEl.classList.contains("in-bewegung")) { pause = pause || jetzt; return; }
+      if (pause) { start += jetzt - pause; pause = 0; }
       if (bild % 60 === 0) farbenLesen();                      // Wechsel zwischen hell und dunkel mitbekommen
       var ruhig = document.documentElement.classList.contains("kb-ruhig") || !!document.querySelector(".kb.kb-ruhig");
       var stand = ruhig ? farben.join("|") + window.innerWidth + "x" + window.innerHeight : "";

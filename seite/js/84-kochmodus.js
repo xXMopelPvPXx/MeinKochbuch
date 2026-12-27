@@ -1,8 +1,13 @@
   /* ---------- Großansicht und Kochmodus ---------- */
   var overlay = document.getElementById("kb-overlay");
   var koch = { i: 0, wach: false };
+  var glasUhr = 0;
   function overlayAuf(klasse, html) {
-    overlay.className = "overlay " + klasse + (overlay.hidden && !verwandelt ? " kommt" : "");
+    var neu = overlay.hidden;
+    clearTimeout(glasUhr);
+    overlay.className = "overlay " + klasse + (neu ? " glas-spaet" + (verwandelt ? "" : " kommt") : "");
+    /* Der Weichzeichner hinter dem Fenster ist teuer: Er kommt erst dazu, wenn alles steht */
+    if (neu) glasUhr = setTimeout(function () { overlay.classList.remove("glas-spaet"); }, bewegt() ? (verwandelt ? 640 : 440) : 0);
     overlay.innerHTML = html;
     overlay.hidden = false;
     document.documentElement.style.overflow = "hidden";
@@ -17,7 +22,7 @@
     Array.prototype.forEach.call(bild.querySelectorAll("[id], [data-aktion], [data-timer], [data-zu]"), function (el) {
       ["id", "data-aktion", "data-timer", "data-zu"].forEach(function (name) { el.removeAttribute(name); });
     });
-    bild.className = overlay.className.replace(" kommt", "") + " geht";
+    bild.className = overlay.className.replace(" glas-spaet", "").replace(" kommt", "") + " geht";
     if (bild.firstElementChild) bild.firstElementChild.classList.remove("blaettert");
     bild.setAttribute("aria-hidden", "true");
     bild.inert = true;
@@ -63,11 +68,13 @@
   var laufend = null;
   function verwandlungStarten(machen, raeumen) {
     if (laufend) laufend();                                     // ein neuer Tipp beendet den vorigen Übergang sofort
+    wurzelEl.classList.add("in-bewegung");
     var t = document.startViewTransition(machen), fertig = false;
     function ende() {
       if (fertig) return;
       fertig = true;
       if (laufend === abbrechen) laufend = null;
+      if (!laufend) wurzelEl.classList.remove("in-bewegung");
       raeumen();
     }
     function abbrechen() { machen(); t.skipTransition(); ende(); }

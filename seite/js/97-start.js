@@ -14,6 +14,7 @@
     if (!ersterAufruf && id === gezeigt) return;
     gezeigt = id;
     var animiert = !ersterAufruf && !weich;
+    app.classList.toggle("ohne-einzug", weich);                // die Verwandlung bewegt schon genug
     ersterAufruf = false;
     if (id === "neu" || id === "bearbeiten" || id === "einkaufsliste" || id === "wochenplan" || id === "vorrat") {
       var bearb = id === "bearbeiten" ? rezeptNachId(zustand.bearbeite) : null;
