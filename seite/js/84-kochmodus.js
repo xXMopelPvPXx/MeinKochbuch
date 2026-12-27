@@ -2,7 +2,7 @@
   var overlay = document.getElementById("kb-overlay");
   var koch = { i: 0, wach: false };
   function overlayAuf(klasse, html) {
-    overlay.className = "overlay " + klasse + (overlay.hidden ? " kommt" : "");
+    overlay.className = "overlay " + klasse + (overlay.hidden && !verwandelt ? " kommt" : "");
     overlay.innerHTML = html;
     overlay.hidden = false;
     document.documentElement.style.overflow = "hidden";
@@ -11,7 +11,7 @@
   }
   /* Das Fenster ist sofort zu; nur ein Abbild davon blendet noch kurz aus */
   function overlayAusblenden() {
-    if (!bewegt()) return;
+    if (!bewegt() || verwandelt) return;
     var bild = overlay.cloneNode(true);
     bild.removeAttribute("id");
     Array.prototype.forEach.call(bild.querySelectorAll("[id], [data-aktion], [data-timer], [data-zu]"), function (el) {
@@ -34,6 +34,48 @@
     document.documentElement.style.overflow = "";
     if (koch.wach) { koch.wach = false; wachAus(); }
   }
+  /* Kochmodus und Timer unten sind dasselbe Ding: Das Fenster schrumpft beim Schließen
+     in den Timer und wächst beim Antippen wieder daraus hervor. */
+  var verwandelt = false;
+  function mitTimerVerwandeln(auf, tun) {
+    var kochVorher = overlay.querySelector(".koch");
+    if (!document.startViewTransition || !bewegt() || !pille || pille.hidden || auf !== overlay.hidden || (!auf && !kochVorher)) { tun(); return; }
+    var art = auf ? "timer-auf" : "timer-zu", neu = null;
+    wurzelEl.classList.add("verwandlung", art);
+    if (!auf) { pille.style.viewTransitionName = "none"; kochVorher.style.viewTransitionName = "kb-timer"; }
+    var getan = false;
+    function machen() {
+      if (getan) return;
+      getan = true;
+      verwandelt = true;
+      try { tun(); } finally { verwandelt = false; }
+      neu = overlay.querySelector(".koch");
+      pille.style.viewTransitionName = neu ? "none" : "";
+      if (neu) neu.style.viewTransitionName = "kb-timer";
+    }
+    verwandlungStarten(machen, function () {
+      wurzelEl.classList.remove("verwandlung", art);
+      pille.style.viewTransitionName = "";
+      if (neu) neu.style.viewTransitionName = "";
+    });
+  }
+  /* Startet den Übergang und räumt danach auf, auch wenn der Browser ihn überspringt */
+  var laufend = null;
+  function verwandlungStarten(machen, raeumen) {
+    if (laufend) laufend();                                     // ein neuer Tipp beendet den vorigen Übergang sofort
+    var t = document.startViewTransition(machen), fertig = false;
+    function ende() {
+      if (fertig) return;
+      fertig = true;
+      if (laufend === abbrechen) laufend = null;
+      raeumen();
+    }
+    function abbrechen() { machen(); t.skipTransition(); ende(); }
+    laufend = abbrechen;
+    t.ready.catch(function () {});
+    t.finished.then(ende, ende);
+  }
+  function kochSchliessen() { mitTimerVerwandeln(false, overlayZu); }
   function kochOeffnen(i) {
     koch.i = i;
     renderKoch();
@@ -86,7 +128,7 @@
     var blaettert = von >= 0 && von !== koch.i;
     koch.gezeigt = { id: r.id, i: koch.i };
     overlayAuf("kochmodus",
-      '<div class="koch' + (quer ? ' mit-zutaten' : '') + (blaettert ? ' blaettert' : '') + (von > koch.i ? ' zurueck' : '') + '" role="dialog" aria-modal="true" aria-label="Kochmodus">' +
+      '<div class="koch' + (quer ? ' mit-zutaten' : '') + (blaettert ? ' blaettert' : '') + (von > koch.i ? ' rueckwaerts' : '') + '" role="dialog" aria-modal="true" aria-label="Kochmodus">' +
         '<header class="koch-kopf"><div><p class="koch-rezept">' + esc(r.titel) + '</p>' +
           '<p class="koch-zaehler">Schritt ' + (koch.i + 1) + ' von ' + s.length + '</p></div>' +
           '<div class="koch-knoepfe">' + ("speechSynthesis" in window ? '<button type="button" class="knopf" data-aktion="koch-vorlesen" aria-pressed="' + !!zustand.vorlesen + '">' +
@@ -139,7 +181,7 @@
   });
   document.addEventListener("keydown", function (e) {
     if (overlay.hidden) return;
-    if (e.key === "Escape") { overlayZu(); return; }
+    if (e.key === "Escape") { kochSchliessen(); return; }
     if (!overlay.classList.contains("kochmodus")) return;
     if (e.key === "ArrowRight") aktion("koch-weiter", null);
     if (e.key === "ArrowLeft" && koch.i > 0) aktion("koch-zurueck", null);

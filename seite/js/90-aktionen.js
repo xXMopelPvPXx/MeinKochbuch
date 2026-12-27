@@ -121,7 +121,7 @@
           '<img src="' + esc(bildVon(r)) + '" alt="Foto: ' + esc(r.titel) + '">');
         break;
       case "overlay-zu":
-        overlayZu();
+        kochSchliessen();
         break;
       case "koch-start":
         if (!r) break;

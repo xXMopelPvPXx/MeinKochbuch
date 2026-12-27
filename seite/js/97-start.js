@@ -56,7 +56,9 @@
     var link = e.target.closest ? e.target.closest("a.karte, a.zurueck") : null;
     if (link && app.contains(link) && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
-      gehe((link.getAttribute("href") || "").replace(/^#/, ""));
+      var linkZiel = (link.getAttribute("href") || "").replace(/^#/, "");
+      zeigeWeich(linkZiel);
+      try { location.hash = linkZiel; } catch (x) {}
       return;
     }
     var el = e.target.closest ? e.target.closest("button") : null;

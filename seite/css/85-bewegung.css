@@ -3,7 +3,7 @@
    Nur Deckkraft und Verschiebung, damit es auch auf Handys flüssig bleibt.
    „Bewegung und Übergänge: Aus“ und die Systemeinstellung schalten alles ab.
    ========================================================================== */
-:root { --sanft: cubic-bezier(0.22, 0.8, 0.24, 1); }
+:root { --sanft: cubic-bezier(0.22, 0.8, 0.24, 1); --wachsen: cubic-bezier(0.4, 0.1, 0.15, 1); }
 @keyframes fenster-rein { from { opacity: 0; } }
 @keyframes blatt-rein { from { opacity: 0; transform: translateY(22px) scale(0.98); } }
 @keyframes fenster-weg { to { opacity: 0; } }
@@ -28,7 +28,7 @@
     & .koch.blaettert .koch-inhalt > .koch-andere { animation: none; }
     & .koch.blaettert .koch-text { animation-delay: 0.04s; }
     & .koch.blaettert .koch-timer { animation-delay: 0.08s; }
-    & .koch.zurueck { --weg: -26px; }
+    & .koch.rueckwaerts { --weg: -26px; }
     & .koch.blaettert .koch-liste li, & .koch.blaettert .koch-leer { animation: zeile-rein 0.34s var(--sanft) backwards; animation-delay: calc(min(var(--nr, 0), 7) * 28ms); }
 
     & .timer-pille:not([hidden]):not(.fertig) { animation: pille-rein 0.4s var(--sanft); }
@@ -43,3 +43,27 @@
     & details[open]::details-content { height: auto; opacity: 1; }
   }
 }
+
+/* Verwandlungen: Die Karte wird zur Rezeptseite, der Timer zum Kochmodus und umgekehrt.
+   Eine Fläche wächst oder schrumpft, darin blendet der alte Inhalt in den neuen über. */
+.verwandlung .tabs, .verwandlung .kopfleiste { view-transition-name: none; }
+::view-transition-group(kb-karte), .verwandlung::view-transition-group(kb-timer) { animation-duration: 0.5s; animation-timing-function: var(--wachsen); }
+::view-transition-group(titelfoto) { animation-duration: 0.5s; animation-timing-function: var(--wachsen); }
+::view-transition-image-pair(kb-karte), .verwandlung::view-transition-image-pair(kb-timer) { animation: 0.5s var(--wachsen) both; }
+.karte-auf::view-transition-image-pair(kb-karte) { animation-name: flaeche-loest; }
+.karte-zu::view-transition-image-pair(kb-karte) { animation-name: flaeche-kommt; }
+.timer-auf::view-transition-image-pair(kb-timer) { animation-name: flaeche-waechst; }
+.timer-zu::view-transition-image-pair(kb-timer) { animation-name: flaeche-schrumpft; }
+::view-transition-old(kb-karte), .verwandlung::view-transition-old(kb-timer) { animation: fenster-weg 0.16s ease-out both; }
+::view-transition-new(kb-karte), .verwandlung::view-transition-new(kb-timer) { animation: fenster-rein 0.3s 0.08s ease-out both; }
+.karte-auf::view-transition-old(root), .karte-auf::view-transition-new(root), .karte-zu::view-transition-old(root), .karte-zu::view-transition-new(root),
+.verwandlung::view-transition-old(root), .verwandlung::view-transition-new(root) { animation-duration: 0.34s; }
+/* Der Timer behält seine Größe, nur die Fläche um ihn wächst */
+.timer-auf::view-transition-old(kb-timer) { width: auto; height: auto; animation-duration: 0.12s; }
+.timer-zu::view-transition-old(kb-timer) { animation-duration: 0.28s; }
+.timer-zu::view-transition-new(kb-timer) { width: auto; height: auto; animation-duration: 0.2s; animation-delay: 0.2s; }
+/* clip-path statt overflow: Am Ende darf der Zurück-Knopf wieder über den Rand ragen */
+@keyframes flaeche-loest { from { clip-path: inset(0 round 24px); } from, 50% { background: var(--surface); } to { background: transparent; clip-path: inset(-60px round 24px); } }
+@keyframes flaeche-kommt { from { background: transparent; clip-path: inset(-60px round 24px); } 35% { clip-path: inset(0 round 24px); } 60% { background: var(--surface); } to { background: transparent; clip-path: inset(0 round 24px); } }
+@keyframes flaeche-waechst { from { background: var(--ink); clip-path: inset(0 round 30px); } 15%, 60% { background: var(--surface); } to { background: transparent; clip-path: inset(0 round 28px); } }
+@keyframes flaeche-schrumpft { from { background: transparent; clip-path: inset(0 round 28px); } 20%, 62% { background: var(--surface); } 82%, to { background: var(--ink); clip-path: inset(0 round 30px); } }

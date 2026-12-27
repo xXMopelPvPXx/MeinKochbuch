@@ -122,7 +122,9 @@
           if (stufe(i) === 2) gleiche = gleiche.filter(function (j) { return stufe(j) === 2; });
         }
         /* „Mehl zum Arbeiten“ tritt zurück, wenn das Arbeiten gar nicht vorkommt */
-        if (hatZusatz(i) && !zusatz(i) && gleiche.some(function (j) { return !hatZusatz(j) || zusatz(j); })) return false;
+        if (hatZusatz(i) && !zusatz(i) && gleiche.some(function (j) { return (!hatZusatz(j) && !benutzt[j]) || zusatz(j); })) return false;
+        /* Ist das Mehl für den Teig schon verbraucht, meint „Mehl“ später das zum Arbeiten */
+        if (!hatZusatz(i) && benutzt[i] && passt[i] === 1 && gleiche.some(function (j) { return hatZusatz(j) && passt[j] === 2; })) return false;
         gleiche = gleiche.filter(function (j) { return !hatZusatz(j) || zusatz(j); });
         if (passt[i] === 1 && gleiche.some(function (j) { return passt[j] === 2; })) return false;
         gleiche = gleiche.filter(function (j) { return szGleichesWort(zutaten[i], zutaten[j], true); });
@@ -180,16 +182,20 @@
           if (w.ergebnis && new RegExp("\\b[a-z]*" + w.stamm + "(?:en|er|es|e|n|s)?\\b").test(klar)) fertig.push({ name: w.wort, aus: g.letzter });
         });
       });
+      /* „mit Roggenmehl bestäuben“: nur ein wenig, die Menge aus der Liste ist schon im Teig */
+      var etwas = {};
+      if (/\bbe(?:staub|streu|puder)/.test(klar)) hier.forEach(function (i) { etwas[i] = benutzt[i] && /mehl|starke|grie/.test(norm(zutaten[i].name)); });
       ergebnisse.push(hier.length || fertig.length > 1 ? fertig : []);
       hier.forEach(function (i) { benutzt[i] = true; alleGruppen[gruppeVon[i]].letzter = schrittNr + 1; });
-      return hier.map(function (i) { return { i: i, genau: szMengeImText(zutaten[i], s.text || "") }; });
+      return hier.map(function (i) { return { i: i, etwas: etwas[i], genau: szMengeImText(zutaten[i], s.text || "") }; });
     });
     return funde.map(function (hier, n) {
       return hier.map(function (f) {
         var z = zutaten[f.i], zeile = { menge: z.menge, einheit: z.einheit, name: z.name };
+        if (f.etwas && f.genau === null) return { menge: "etwas", name: z.name };
         if (f.genau !== null) { zeile.menge = f.genau; return zeile; }
         var alle = [];
-        funde.forEach(function (x) { x.forEach(function (y) { if (y.i === f.i) alle.push(y); }); });
+        funde.forEach(function (x) { x.forEach(function (y) { if (y.i === f.i && !y.etwas) alle.push(y); }); });
         if (alle.length < 2 || z.menge == null || z.menge === "") return zeile;
         var ohne = alle.filter(function (y) { return y.genau === null; });
         if (ohne.length === 1 && typeof z.menge === "number") {

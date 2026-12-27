@@ -21,5 +21,8 @@
     pille.setAttribute("aria-label", (t.fertig ? "Timer abgelaufen: " : "Timer läuft: ") + (r ? r.titel + ", " : "") + t.titel + ". Zurück in den Kochmodus");
     pille.hidden = false;
   }
-  if (pille) pille.addEventListener("click", function () { timerOeffnen(pille.getAttribute("data-key") || ""); });
+  if (pille) pille.addEventListener("click", function () { 
+    var key = pille.getAttribute("data-key") || "";
+    mitTimerVerwandeln(true, function () { timerOeffnen(key); });
+  });
 

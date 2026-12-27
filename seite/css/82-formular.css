@@ -438,7 +438,6 @@
 .kopfleiste { view-transition-name: kb-kopfleiste; }
 .timer-pille { view-transition-name: kb-timer; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
-::view-transition-group(titelfoto) { animation-duration: 0.34s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 ::view-transition-old(titelfoto), ::view-transition-new(titelfoto) { height: 100%; object-fit: cover; overflow: clip; }
 
 /* Rezeptkarte zum Drucken */
