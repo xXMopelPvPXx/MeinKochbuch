@@ -120,6 +120,8 @@ In `seite/rezepte/10-grundrezepte.js` (oder in Kurzform in `20-sallys-welt.js`) 
 
 Der Kochmodus zeigt zu jedem Schritt die nötigen Zutaten. Ohne weitere Angabe sucht er sie im Text des Schritts und beachtet dabei Mengen wie „250 ml Milch“ und „die restliche Milch“. Verteilt sich eine Zutat ohne klare Mengen auf mehrere Schritte, steht „insgesamt“ dabei.
 
+Hat die Zutatenliste Gruppen wie „Für den Poolish:“ oder „Zum Bestreichen:“, ordnet der Kochmodus sie dem passenden Schritt zu. „Für den Poolish alle Zutaten mischen“ zeigt dann nur diese Gruppe, und „den Poolish dazugeben“ verweist auf den früheren Schritt.
+
 Genauer geht es mit `zutaten` am Schritt. Jeder Eintrag ist eine dieser Formen:
 
 - `"Zucker"`: die ganze Menge aus der Zutatenliste
