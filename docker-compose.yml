@@ -1,0 +1,15 @@
+services:
+  kochbuch:
+    image: python:3.12-alpine
+    container_name: kochbuch
+    restart: unless-stopped
+    working_dir: /app
+    command: python server.py
+    environment:
+      - KOCHBUCH_DATEN=/daten
+      - KOCHBUCH_PORT=8090
+    volumes:
+      - ./:/app:ro
+      - ./daten:/daten
+    ports:
+      - "8090:8090"
