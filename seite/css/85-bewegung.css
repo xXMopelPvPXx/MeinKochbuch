@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Bewegung: kurze Übergänge, die zeigen, was sich gerade ändert.
+   Nur Deckkraft und Verschiebung, damit es auch auf Handys flüssig bleibt.
+   „Bewegung und Übergänge: Aus“ und die Systemeinstellung schalten alles ab.
+   ========================================================================== */
+:root { --sanft: cubic-bezier(0.22, 0.8, 0.24, 1); }
+@keyframes fenster-rein { from { opacity: 0; } }
+@keyframes blatt-rein { from { opacity: 0; transform: translateY(22px) scale(0.98); } }
+@keyframes fenster-weg { to { opacity: 0; } }
+@keyframes blatt-weg { to { transform: translateY(14px) scale(0.985); } }
+@keyframes schritt-rein { from { opacity: 0; transform: translateX(var(--weg, 26px)); } }
+@keyframes zeile-rein { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pille-rein { from { opacity: 0; transform: translateY(18px) scale(0.94); } }
+@keyframes hinweis-rein { from { opacity: 0; transform: translate(-50%, 18px) scale(0.96); } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not(.kb-ruhig) {
+    interpolate-size: allow-keywords;
+
+    /* Fenster: Kochmodus, Konto, Umrechner, großes Foto */
+    & .overlay.kommt { animation: fenster-rein 0.24s ease-out; }
+    & .overlay.kommt > * { animation: blatt-rein 0.42s var(--sanft); }
+    & .overlay.geht { pointer-events: none; animation: fenster-weg 0.2s ease-in forwards; }
+    & .overlay.geht > * { animation: blatt-weg 0.2s ease-in forwards; }
+
+    /* Kochmodus: Der neue Schritt kommt aus der Richtung, in die geblättert wird */
+    & .koch.blaettert .koch-inhalt > * { animation: schritt-rein 0.36s var(--sanft) backwards; }
+    & .koch.blaettert .koch-inhalt > .koch-andere { animation: none; }
+    & .koch.blaettert .koch-text { animation-delay: 0.04s; }
+    & .koch.blaettert .koch-timer { animation-delay: 0.08s; }
+    & .koch.zurueck { --weg: -26px; }
+    & .koch.blaettert .koch-liste li, & .koch.blaettert .koch-leer { animation: zeile-rein 0.34s var(--sanft) backwards; animation-delay: calc(min(var(--nr, 0), 7) * 28ms); }
+
+    & .timer-pille:not([hidden]):not(.fertig) { animation: pille-rein 0.4s var(--sanft); }
+    & .toast:not([hidden]) { animation: hinweis-rein 0.4s var(--sanft); }
+
+    /* Knöpfe geben beim Drücken leicht nach */
+    & .knopf { transition: background-color 0.15s ease, color 0.15s ease, transform 0.25s var(--sanft); }
+    & .knopf:not(:disabled):active, & .timer-pille:active { transform: scale(0.965); transition-duration: 0.15s, 0.15s, 0.08s; }
+
+    /* Aufklappen; Browser, die das noch nicht können, klappen wie bisher auf */
+    & details::details-content { height: 0; opacity: 0; overflow: clip; transition: height 0.3s var(--sanft), opacity 0.22s ease, content-visibility 0.3s allow-discrete; }
+    & details[open]::details-content { height: auto; opacity: 1; }
+  }
+}

@@ -8,6 +8,7 @@
     wurzelEl.classList.toggle("kb-gross", einstellungen.gross === true);
   }
   einstellungenAnwenden();
+  function bewegt() { return !wurzelEl.classList.contains("kb-ruhig") && !bewegungReduziert(); }
   function bewegungReduziert() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }

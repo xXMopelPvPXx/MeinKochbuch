@@ -2,16 +2,33 @@
   var overlay = document.getElementById("kb-overlay");
   var koch = { i: 0, wach: false };
   function overlayAuf(klasse, html) {
-    overlay.className = "overlay " + klasse;
+    overlay.className = "overlay " + klasse + (overlay.hidden ? " kommt" : "");
     overlay.innerHTML = html;
     overlay.hidden = false;
     document.documentElement.style.overflow = "hidden";
     var f = overlay.querySelector("[data-fokus]");
     if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
   }
+  /* Das Fenster ist sofort zu; nur ein Abbild davon blendet noch kurz aus */
+  function overlayAusblenden() {
+    if (!bewegt()) return;
+    var bild = overlay.cloneNode(true);
+    bild.removeAttribute("id");
+    Array.prototype.forEach.call(bild.querySelectorAll("[id], [data-aktion], [data-timer], [data-zu]"), function (el) {
+      ["id", "data-aktion", "data-timer", "data-zu"].forEach(function (name) { el.removeAttribute(name); });
+    });
+    bild.className = overlay.className.replace(" kommt", "") + " geht";
+    if (bild.firstElementChild) bild.firstElementChild.classList.remove("blaettert");
+    bild.setAttribute("aria-hidden", "true");
+    bild.inert = true;
+    overlay.parentNode.insertBefore(bild, overlay);
+    bild.scrollTop = overlay.scrollTop;
+    setTimeout(function () { bild.remove(); }, 220);
+  }
   function overlayZu() {
     if (overlay.hidden) return;
     vorlesen("");
+    overlayAusblenden();
     overlay.hidden = true;
     overlay.innerHTML = "";
     document.documentElement.style.overflow = "";
@@ -29,8 +46,8 @@
       } catch (e) {}
     }
   }
-  function kochZeile(z) {
-    return '<li><b>' + esc(z.menge) + '</b><span>' + esc(z.name) + (z.notiz ? '<small>' + esc(z.notiz) + '</small>' : '') + '</span></li>';
+  function kochZeile(z, nr) {
+    return '<li style="--nr:' + nr + '"><b>' + esc(z.menge) + '</b><span>' + esc(z.name) + (z.notiz ? '<small>' + esc(z.notiz) + '</small>' : '') + '</span></li>';
   }
   /* Anhalten und Verlängern neben dem Timer, dazu die laufenden Timer der anderen Schritte */
   function kochTimerNeu() {
@@ -65,8 +82,11 @@
     var faktor = mengenFaktor(r);
     var quer = !!(window.matchMedia && window.matchMedia("(min-width: 900px) and (orientation: landscape)").matches);
     var zeilen = schrittZutaten(r, faktor)[koch.i];
+    var vorher = overlay.querySelector(".koch progress"), von = vorher && koch.gezeigt && koch.gezeigt.id === r.id ? koch.gezeigt.i : -1;
+    var blaettert = von >= 0 && von !== koch.i;
+    koch.gezeigt = { id: r.id, i: koch.i };
     overlayAuf("kochmodus",
-      '<div class="koch' + (quer ? ' mit-zutaten' : '') + '" role="dialog" aria-modal="true" aria-label="Kochmodus">' +
+      '<div class="koch' + (quer ? ' mit-zutaten' : '') + (blaettert ? ' blaettert' : '') + (von > koch.i ? ' zurueck' : '') + '" role="dialog" aria-modal="true" aria-label="Kochmodus">' +
         '<header class="koch-kopf"><div><p class="koch-rezept">' + esc(r.titel) + '</p>' +
           '<p class="koch-zaehler">Schritt ' + (koch.i + 1) + ' von ' + s.length + '</p></div>' +
           '<div class="koch-knoepfe">' + ("speechSynthesis" in window ? '<button type="button" class="knopf" data-aktion="koch-vorlesen" aria-pressed="' + !!zustand.vorlesen + '">' +
@@ -94,6 +114,15 @@
           '<button type="button" class="knopf haupt" data-aktion="koch-weiter">' + (letzter ? 'Fertig' : 'Weiter') + '</button>' +
         '</footer>' +
       '</div>');
+    if (blaettert && bewegt()) {                               // Der Balken wächst vom letzten Stand weiter
+      var balken = overlay.querySelector(".koch progress"), ziel = koch.i + 1, beginn = performance.now();
+      balken.value = von + 1;
+      requestAnimationFrame(function wachsen(jetzt) {
+        var p = Math.max(0, Math.min(1, (jetzt - beginn) / 420));
+        balken.value = von + 1 + (ziel - von - 1) * (1 - Math.pow(1 - p, 3));
+        if (p < 1 && balken.isConnected) requestAnimationFrame(wachsen);
+      });
+    }
     var alle = overlay.querySelector(".koch-alle");
     alle.addEventListener("toggle", function () { zustand.kochAlle = alle.open; });
     alleTimerAnzeigen();
