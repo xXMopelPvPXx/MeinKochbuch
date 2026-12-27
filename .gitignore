@@ -1,8 +1,12 @@
-# Konten, Sitzungen und eigene Rezepte bleiben auf dem Server
-daten/
+# Konten, Sitzungen und eigene Rezepte bleiben auf dem Server, auch Kopien davon
+/daten*/
+nutzer.json
+sitzungen.json
+kochbuch-rezepte*.json
 
 # enthält den Familiencode
-.env
+.env*
+!.env.beispiel
 
 __pycache__/
 *.pyc

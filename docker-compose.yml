@@ -13,6 +13,6 @@ services:
     volumes:
       - ./public:/app/public:ro
       - ./server:/app/server:ro
-      - ./daten:/daten
+      - ${KOCHBUCH_ORDNER:-./daten}:/daten
     ports:
       - "${KOCHBUCH_ADRESSE:-0.0.0.0}:${KOCHBUCH_PORT:-8090}:8090"

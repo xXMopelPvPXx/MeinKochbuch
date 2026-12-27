@@ -2,6 +2,8 @@
 
 Ein Kochbuch für die Familie, mit Konten, eigenen Rezepten, Einkaufsliste und einem Kochmodus mit Timern. Es läuft als einzelner Docker-Container auf einem kleinen Server. Es gibt keine Datenbank, keinen Build-Schritt und keine Abhängigkeiten außer Python.
 
+Im Repo liegen nur das Programm und drei Beispielrezepte. Konten, Passwörter, eigene Rezepte und der Familiencode bleiben auf dem Server, auf dem das Kochbuch läuft. Git ignoriert diese Dateien.
+
 ## Auf dem Server einrichten
 
 Braucht Docker mit Compose.
@@ -15,7 +17,7 @@ Braucht Docker mit Compose.
    cp .env.beispiel .env
    ```
 
-   In `.env` einen langen Familiencode eintragen, nur aus Buchstaben, Ziffern und Bindestrichen. Nur wer ihn kennt, kann ein Konto anlegen. Die Datei bleibt auf dem Server und kommt nicht ins Repo.
+   In `.env` einen langen Familiencode eintragen, nur aus Buchstaben, Ziffern und Bindestrichen. Nur wer ihn kennt, kann ein Konto anlegen. Ohne Code startet der Container nicht.
 
 2. Starten:
 
@@ -50,6 +52,7 @@ KOCHBUCH_PROXY=1
 | Name | Bedeutung | Ohne Angabe |
 | --- | --- | --- |
 | `FAMILIENCODE` | Code zum Anlegen eines Kontos | Pflicht |
+| `KOCHBUCH_ORDNER` | Ordner für Konten und eigene Rezepte, auch außerhalb des Repos | `./daten` |
 | `KOCHBUCH_PORT` | Port auf dem Server | 8090 |
 | `KOCHBUCH_ADRESSE` | Adresse, auf der der Port offen ist | alle |
 | `KOCHBUCH_PROXY` | `1`, wenn ein Reverse Proxy davorsteht | 0 |
