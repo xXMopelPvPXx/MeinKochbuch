@@ -1,0 +1,104 @@
+{
+  "id": "pfannkuchen",
+  "titel": "Pfannkuchen",
+  "kategorie": "Süßes",
+  "beschreibung": "Dünne, goldbraune Pfannkuchen aus einem einfachen Grundteig, süß oder herzhaft zu füllen. Ergibt etwa 8 Stück.",
+  "portionen": 4,
+  "zeiten": {
+    "vorbereitung": 10,
+    "ruhezeit": 20,
+    "garzeit": 20
+  },
+  "geraete": [
+    "beschichtete Pfanne (24–28 cm)",
+    "Rührschüssel",
+    "Schneebesen",
+    "Schöpfkelle",
+    "Pfannenwender"
+  ],
+  "zutaten": [
+    {
+      "gruppe": "Für den Teig",
+      "liste": [
+        {
+          "menge": 250,
+          "einheit": "g",
+          "name": "Weizenmehl Type 405"
+        },
+        {
+          "menge": 500,
+          "einheit": "ml",
+          "name": "Milch"
+        },
+        {
+          "menge": 3,
+          "name": "Eier (Größe M)"
+        },
+        {
+          "menge": 1,
+          "einheit": "EL",
+          "name": "Zucker (für herzhafte Pfannkuchen weglassen)"
+        },
+        {
+          "menge": "1 Prise",
+          "name": "Salz"
+        }
+      ]
+    },
+    {
+      "gruppe": "Zum Braten",
+      "liste": [
+        {
+          "menge": 30,
+          "einheit": "g",
+          "name": "Butter oder neutrales Öl"
+        }
+      ]
+    },
+    {
+      "gruppe": "Zum Servieren",
+      "liste": [
+        {
+          "name": "Zimt und Zucker, Apfelmus, Marmelade oder Nuss-Nougat-Creme"
+        }
+      ]
+    }
+  ],
+  "schritte": [
+    {
+      "titel": "Teig anrühren",
+      "text": "Mehl, Zucker und Salz in einer Schüssel mischen. Etwa die Hälfte der Milch zugeben und glatt rühren, so entstehen keine Klümpchen. Dann die Eier und die restliche Milch unterrühren, bis der Teig dünnflüssig wie Sahne ist."
+    },
+    {
+      "titel": "Teig ruhen lassen",
+      "text": "Den Teig 20 Minuten ruhen lassen. Das Mehl quillt, und die Pfannkuchen reißen später nicht so leicht.",
+      "timer": 20
+    },
+    {
+      "titel": "Pfanne vorheizen",
+      "text": "Die Pfanne bei mittlerer bis hoher Hitze gut heiß werden lassen. Ein kleines Stück Butter darin schmelzen und verteilen."
+    },
+    {
+      "titel": "Erste Seite backen",
+      "text": "Eine Kelle Teig in die Pfanne geben und durch Schwenken dünn verteilen. 1 bis 2 Minuten backen, bis der Rand sich leicht löst und die Unterseite goldbraun ist.",
+      "timer": 1.5
+    },
+    {
+      "titel": "Wenden",
+      "text": "Den Pfannkuchen wenden und die zweite Seite etwa 1 Minute backen.",
+      "timer": 1
+    },
+    {
+      "titel": "Warm halten und wiederholen",
+      "text": "Fertige Pfannkuchen auf einem Teller stapeln und mit einem zweiten Teller abdecken. Mit dem restlichen Teig genauso verfahren, dabei immer wieder etwas Butter in die Pfanne geben."
+    }
+  ],
+  "tipps": [
+    "Der erste Pfannkuchen misslingt oft, weil die Pfanne noch nicht richtig heiß ist. Das ist normal.",
+    "Ist der Teig nach dem Ruhen zu dick, einen Schuss Milch unterrühren.",
+    "Für lockerere Pfannkuchen einen Teil der Milch durch Mineralwasser mit Kohlensäure ersetzen.",
+    "Herzhaft schmecken sie mit Käse und Schinken oder mit Pilzen gefüllt."
+  ],
+  "quelle": "Klassischer Grundteig, Mengen und Zeiten als eigene Richtwerte.",
+  "hinzugefuegt": "2026-11-15"
+}

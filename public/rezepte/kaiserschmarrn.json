@@ -1,0 +1,162 @@
+{
+  "id": "kaiserschmarrn",
+  "titel": "Kaiserschmarrn mit Rumrosinen",
+  "kategorie": "Süßes",
+  "beschreibung": "Luftiger Eischnee-Teig, komplett in der Pfanne gebacken, in Stücke gerissen und in Butter karamellisiert.",
+  "portionen": 3,
+  "zeiten": {
+    "vorbereitung": 15,
+    "ruhezeit": 25,
+    "garzeit": 20
+  },
+  "vorab": "Rosinen mindestens 1 Stunde, besser über Nacht, einweichen.",
+  "geraete": [
+    "große Pfanne (26–28 cm) mit Deckel",
+    "2 Rührschüsseln",
+    "Handmixer",
+    "Teigschaber",
+    "Pfannenwender"
+  ],
+  "zutaten": [
+    {
+      "gruppe": "Für die Rumrosinen",
+      "liste": [
+        {
+          "menge": 50,
+          "einheit": "g",
+          "name": "Rosinen"
+        },
+        {
+          "menge": 3,
+          "einheit": "EL",
+          "name": "Rum (oder Orangensaft)"
+        }
+      ]
+    },
+    {
+      "gruppe": "Für den Teig",
+      "liste": [
+        {
+          "menge": 4,
+          "name": "Eier (Größe L, zimmerwarm)"
+        },
+        {
+          "menge": 150,
+          "einheit": "g",
+          "name": "Weizenmehl Type 405"
+        },
+        {
+          "menge": 250,
+          "einheit": "ml",
+          "name": "Vollmilch"
+        },
+        {
+          "menge": 40,
+          "einheit": "g",
+          "name": "Zucker"
+        },
+        {
+          "menge": 1,
+          "einheit": "EL",
+          "name": "Vanillezucker (oder Mark einer halben Vanilleschote)"
+        },
+        {
+          "menge": "2 Prisen",
+          "name": "Salz (für Teig und Eischnee)"
+        }
+      ]
+    },
+    {
+      "gruppe": "Für die Pfanne",
+      "liste": [
+        {
+          "menge": 40,
+          "einheit": "g",
+          "name": "Butter zum Braten"
+        },
+        {
+          "menge": 20,
+          "einheit": "g",
+          "name": "Butter zum Karamellisieren"
+        },
+        {
+          "menge": 20,
+          "einheit": "g",
+          "name": "Zucker zum Karamellisieren"
+        }
+      ]
+    },
+    {
+      "gruppe": "Zum Servieren",
+      "liste": [
+        {
+          "menge": 2,
+          "einheit": "EL",
+          "name": "Puderzucker"
+        },
+        {
+          "name": "Apfelmus oder Zwetschgenröster"
+        }
+      ]
+    }
+  ],
+  "schritte": [
+    {
+      "titel": "Rosinen einweichen",
+      "text": "Die Rosinen im Rum oder Orangensaft mindestens 1 Stunde, besser über Nacht, einweichen. Vor dem Braten gut abtropfen lassen."
+    },
+    {
+      "titel": "Eier trennen",
+      "text": "Die Eier trennen. Es darf kein Eigelb ins Eiweiß gelangen, sonst wird der Eischnee nicht fest. Das Eiweiß beiseitestellen."
+    },
+    {
+      "titel": "Teig rühren",
+      "text": "Eigelbe mit Zucker, Vanillezucker und einer Prise Salz schaumig und hellgelb schlagen. Das Mehl nach und nach einrühren, dann die Milch zugeben und alles zu einem glatten Teig verrühren. Nicht länger rühren als nötig."
+    },
+    {
+      "titel": "Teig ruhen lassen",
+      "text": "Den Teig 20 bis 30 Minuten bei Raumtemperatur ruhen lassen.",
+      "timer": 25
+    },
+    {
+      "titel": "Eischnee schlagen",
+      "text": "Das Eiweiß mit einer Prise Salz erst langsam, dann schneller schlagen, bis es glänzt und feste Spitzen bildet."
+    },
+    {
+      "titel": "Eischnee unterheben",
+      "text": "Den Eischnee in zwei Portionen mit dem Teigschaber von unten nach oben unterheben, bis keine größeren weißen Schlieren mehr zu sehen sind. Nicht übermischen."
+    },
+    {
+      "titel": "Unterseite anbraten",
+      "text": "Die Butter zum Braten in der Pfanne bei mittlerer Hitze schmelzen, bis sie leicht bräunt. Den Teig hineingießen, gleichmäßig verteilen und die abgetropften Rosinen darüberstreuen. 3 bis 5 Minuten braten, bis die Unterseite goldbraun ist.",
+      "timer": 4
+    },
+    {
+      "titel": "Mit Deckel garen",
+      "text": "Die Hitze auf niedrig stellen, den Deckel auflegen und 5 bis 8 Minuten garen, bis die Oberseite fast fest ist. Nicht zu heiß werden lassen, sonst verbrennt der Boden, bevor der Teig durch ist.",
+      "timer": 6
+    },
+    {
+      "titel": "Wenden",
+      "text": "Den Fladen mit dem Pfannenwender in vier Viertel teilen und jedes Stück einzeln wenden. Das geht leichter als den ganzen Fladen. Die zweite Seite 2 bis 3 Minuten goldbraun backen.",
+      "timer": 2.5
+    },
+    {
+      "titel": "Zerreißen und karamellisieren",
+      "text": "Den Schmarrn mit zwei Gabeln oder zwei Pfannenwendern in mundgerechte Stücke reißen. Butter und Zucker zum Karamellisieren zugeben und unter Wenden 2 bis 3 Minuten bei mittlerer Hitze karamellisieren, bis die Stücke goldbraun und leicht knusprig sind.",
+      "timer": 2.5
+    },
+    {
+      "titel": "Servieren",
+      "text": "Sofort mit Puderzucker bestäuben und warm servieren, klassisch mit Apfelmus oder Zwetschgenröster."
+    }
+  ],
+  "tipps": [
+    "Die Zeiten hängen stark von Pfanne und Herd ab. Wird der Boden zu dunkel, die Hitze früher senken.",
+    "Ist der Schmarrn nach dem Wenden innen noch feucht, beim Zerreißen einfach etwas länger braten.",
+    "Den Teig ohne Eischnee kannst du einige Stunden vorher anrühren und kalt stellen. Den Eischnee erst kurz vor dem Braten schlagen.",
+    "Mit ofenfester Pfanne geht auch die Ofen-Variante: nach dem Anbraten 10 bis 15 Minuten bei 180 °C Ober-/Unterhitze garen, dann zerreißen und karamellisieren."
+  ],
+  "quelle": "Ablauf nach kuchenwunder.de, Mengen und Zeiten als eigene Richtwerte.",
+  "hinzugefuegt": "2026-11-15"
+}

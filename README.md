@@ -1,18 +1,52 @@
 # Mein Kochbuch auf dem Raspberry Pi
 
-Dieser Ordner enthält alles, um das Kochbuch im Heimnetz zu betreiben:
+Kochbuch mit Konten, eigenen Rezepten, Einkaufsliste, Timern und Kochmodus. Es braucht kein Build-Werkzeug.
 
-- `index.html`: die Kochbuch-Seite
-- `server.py`: kleiner Server, der die Seite ausliefert und eigene Rezepte zentral speichert
+## Aufbau
+
+- `public/`: alles, was der Browser lädt
+  - `index.html`: das Grundgerüst
+  - `css/`: Gestaltung, nach Bereichen getrennt. Die Reihenfolge in `index.html` ist wichtig, spätere Dateien überschreiben frühere.
+  - `js/`: ein Modul pro Bereich, `start.js` ist der Einstieg
+  - `rezepte/`: eine JSON-Datei pro eingebautem Rezept, `liste.json` legt fest, welche geladen werden
+- `server/server.py`: liefert `public/` aus, verwaltet Konten und speichert eigene Rezepte
 - `docker-compose.yml`: startet den Server als Docker-Container
-- `daten/`: entsteht beim ersten Speichern, darin liegt `rezepte.json` mit allen eigenen Rezepten
+- `daten/`: entsteht beim ersten Speichern und gehört nicht ins Repo
 
-## Einrichten
+### Wo liegt was in `js/`
 
-1. Den Ordner `kochbuch-pi` auf den Pi kopieren, zum Beispiel vom PC aus:
+| Datei | Inhalt |
+| --- | --- |
+| `start.js`, `navigation.js`, `aktionen.js` | Start, Wechsel zwischen Ansichten, alle Knöpfe |
+| `uebersicht.js`, `rezept.js`, `formular.js`, `kochmodus.js` | die Ansichten |
+| `einkaufsliste.js`, `notizen.js`, `sicherung.js`, `teilen.js` | Funktionen rund ums Rezept |
+| `eingebaut.js`, `rezepte.js`, `speicher.js`, `zustand.js` | Daten: eingebaute und eigene Rezepte, Browser-Speicher, aktueller Zustand |
+| `server.js`, `anmeldung.js`, `konto.js` | Verbindung zum Server, Anmeldung, Einstellungen |
+| `eingabe.js`, `foto.js`, `timer.js`, `bildschirm.js`, `hilfen.js` | Bausteine |
+
+### Eingebautes Rezept ergänzen
+
+Eine Datei in `public/rezepte/` kopieren, umbenennen und anpassen, dann den Namen ohne `.json` in `liste.json` eintragen.
+
+- `id`: wie der Dateiname, nur a-z, 0-9 und Bindestriche. Sie wird zum Link (`#id`).
+- `kategorie`: Frühstück, Vorspeisen, Suppen, Salate, Hauptgerichte, Beilagen, Süßes, Backen oder Getränke
+- `menge`: Eine Zahl wird mit den Portionen umgerechnet, ein Text bleibt fest, ohne Angabe erscheint keine Menge.
+- `zeiten` und `timer`: in Minuten, optional
+
+## Am eigenen Rechner starten
+
+```
+python3 server/server.py
+```
+
+Danach `http://localhost:8090` öffnen. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
+
+## Auf dem Pi einrichten
+
+1. Den Ordner `kochbuch` auf den Pi kopieren, zum Beispiel vom PC aus:
 
    ```
-   scp -r kochbuch-pi <benutzer>@<adresse-des-pi>:~/kochbuch
+   scp -r kochbuch <benutzer>@<adresse-des-pi>:~/kochbuch
    ```
 
 2. Auf dem Pi starten:
@@ -48,13 +82,11 @@ Rezept-Links aus „Teilen → Link kopieren“ zeigen auf die Adresse, unter de
 
 ## Aktualisieren
 
-Wenn es eine neue Fassung der Seite gibt, `index.html` auf dem Pi ersetzen. Ein Neustart ist nicht nötig, die eigenen Rezepte in `daten/` bleiben erhalten.
-
-Ändert sich auch `server.py`, beide Dateien kopieren und den Container neu starten:
+Die eigenen Rezepte in `daten/` bleiben dabei erhalten. Vorher trotzdem eine Kopie von `daten/` anlegen.
 
 ```
-scp kochbuch-pi/index.html kochbuch-pi/server.py <benutzer>@<adresse-des-pi>:~/kochbuch/
-ssh <benutzer>@<adresse-des-pi> 'cd ~/kochbuch && docker compose restart'
+scp -r public server docker-compose.yml <benutzer>@<adresse-des-pi>:~/kochbuch/
+ssh <benutzer>@<adresse-des-pi> 'cd ~/kochbuch && docker compose up -d --force-recreate'
 ```
 
 Stoppen: `docker compose down`. Protokoll ansehen: `docker compose logs kochbuch`.

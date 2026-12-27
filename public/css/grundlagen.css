@@ -1,0 +1,89 @@
+/* Layout: ruhige, zentrierte Liste für die Übersicht; Rezept mit großem Kopf und
+   zwei Spalten (Zutaten | Zubereitung). Farbe nur als Akzent der Kategorie. */
+:root {
+  --bg: #f4f5f3;
+  --surface: #ffffff;
+  --surface-2: #eceeeb;
+  --ink: #161816;
+  --muted: #636a65;
+  --line: #e1e4e0;
+  --line-strong: #c9cec8;
+  --card-border: transparent;
+  --shadow-soft: rgba(22, 24, 22, 0.05);
+  --shadow-deep: rgba(22, 24, 22, 0.14);
+  --signal: #c2410c;
+  --signal-ink: #ffffff;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f0e;
+    --surface: #171917;
+    --surface-2: #232623;
+    --ink: #eceeeb;
+    --muted: #9da49f;
+    --line: #2a2e2a;
+    --line-strong: #3d433d;
+    --card-border: #262a26;
+    --shadow-soft: rgba(0, 0, 0, 0.3);
+    --shadow-deep: rgba(0, 0, 0, 0.55);
+    --signal: #ff9a5c;
+    --signal-ink: #1a0d04;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f0e;
+  --surface: #171917;
+  --surface-2: #232623;
+  --ink: #eceeeb;
+  --muted: #9da49f;
+  --line: #2a2e2a;
+  --line-strong: #3d433d;
+  --card-border: #262a26;
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --shadow-deep: rgba(0, 0, 0, 0.55);
+  --signal: #ff9a5c;
+  --signal-ink: #1a0d04;
+  color-scheme: dark;
+}
+
+/* Kategorie-Akzent: --kat wird pro Rezept gesetzt und mit den Theme-Farben gemischt */
+.kat {
+  --kat-ink: color-mix(in oklab, var(--kat, #6b7a72) 72%, var(--ink));
+  --kat-soft: color-mix(in oklab, var(--kat, #6b7a72) 14%, var(--surface));
+}
+
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.kb {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 80px;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+.kb-inner { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; text-wrap: balance; -webkit-hyphens: manual; hyphens: manual; }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+svg { flex: none; display: block; }
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

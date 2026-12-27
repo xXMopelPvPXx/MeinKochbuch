@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kleiner Server für "Mein Kochbuch" mit Anmeldung.
 
-Liefert die Seite (index.html) aus, verwaltet Konten (Name + Passwort) und
+Liefert die Seite (Ordner public/) aus, verwaltet Konten (Name + Passwort) und
 speichert die Rezepte aller Nutzer in daten/rezepte.json.
 
 - Jedes Rezept gehört dem Konto, das es angelegt hat. Nur dieses Konto darf
@@ -24,8 +24,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ORDNER = os.path.dirname(os.path.abspath(__file__))
-SEITE = os.path.join(ORDNER, "index.html")
-DATEN = os.environ.get("KOCHBUCH_DATEN", os.path.join(ORDNER, "daten"))
+WURZEL = os.path.dirname(ORDNER)
+SEITE = os.path.realpath(os.path.join(WURZEL, "public"))
+DATEN = os.environ.get("KOCHBUCH_DATEN", os.path.join(WURZEL, "daten"))
 REZEPTE = os.path.join(DATEN, "rezepte.json")
 NUTZER = os.path.join(DATEN, "nutzer.json")
 SITZUNGEN = os.path.join(DATEN, "sitzungen.json")
@@ -34,6 +35,12 @@ MAX_BYTES = 400 * 1024  # ein Rezept mit verkleinertem Foto bleibt deutlich daru
 RUNDEN = 200000
 ID_MUSTER = re.compile(r"^[a-z0-9-]{1,60}$")
 PFAD_MUSTER = re.compile(r"^/api/rezepte/([^/]+)$")
+TYPEN = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+}
 sperre = threading.Lock()
 
 
@@ -125,13 +132,7 @@ class Kochbuch(BaseHTTPRequestHandler):
 
     def do_GET(self):
         pfad = self._pfad()
-        if pfad in ("/", "/index.html"):
-            try:
-                with open(SEITE, "rb") as f:
-                    self._antwort(200, f.read(), "text/html; charset=utf-8")
-            except OSError:
-                self._antwort(500, {"fehler": "index.html fehlt neben server.py"})
-        elif pfad == "/api/rezepte":
+        if pfad == "/api/rezepte":
             with sperre:
                 key, eintrag = self._nutzer()
                 if not key:
@@ -140,7 +141,16 @@ class Kochbuch(BaseHTTPRequestHandler):
                             if not r.get("privat") or r.get("besitzer") == key]
                 self._antwort(200, {"rezepte": sichtbar, "nutzer": {"name": eintrag["name"], "schluessel": key}})
         else:
-            self._antwort(404, {"fehler": "nicht gefunden"})
+            self._datei("index.html" if pfad == "/" else pfad.lstrip("/"))
+
+    def _datei(self, name):
+        """Liefert eine Datei aus public/ aus. Andere Ordner und Dateitypen bleiben gesperrt."""
+        ziel = os.path.realpath(os.path.join(SEITE, name))
+        typ = TYPEN.get(os.path.splitext(ziel)[1])
+        if not typ or not ziel.startswith(SEITE + os.sep) or not os.path.isfile(ziel):
+            return self._antwort(404, {"fehler": "nicht gefunden"})
+        with open(ziel, "rb") as f:
+            self._antwort(200, f.read(), typ)
 
     def do_POST(self):
         pfad = self._pfad()
