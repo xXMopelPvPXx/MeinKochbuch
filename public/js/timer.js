@@ -46,7 +46,7 @@ function feldHtml(key, t, minuten) {
   function k(name, icon, text, klasse) {
     return '<button type="button" class="knopf' + (klasse || "") + '" data-aktion="' + name + '" data-timer="' + key + '" data-minuten="' + minuten + '">' + icon + '<span>' + text + '</span></button>';
   }
-  if (!t) return k("timer-start", ICON.uhr, "Timer starten, " + uhrzeit(minuten * 60000), " dotter");
+  if (!t) return k("timer-start", ICON.uhr, "Timer starten, " + uhrzeit(minuten * 60000), " haupt");
   return '<span class="timer-zeit" data-zeit="' + key + '" role="timer"></span><div class="timer-knoepfe">' +
     (t.fertig ? "" : t.rest != null ? k("timer-weiter", ICON.abspielen, "Weiter") : k("timer-pause", ICON.pause, "Anhalten")) +
     k("timer-plus", ICON.plus, "1 Min.") + k("timer-stopp", ICON.schliessen, t.fertig ? "Ausschalten" : "Beenden") + '</div>';

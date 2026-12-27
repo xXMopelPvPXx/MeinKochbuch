@@ -14,7 +14,7 @@ export function renderAnmeldung(fehlerText) {
   var neu = zustand.anmeldeModus === "registrieren";
   app.innerHTML =
     '<div class="uebersicht anmeldung">' +
-      '<header class="schild"><h1 class="seiten-titel">' + NAME + '</h1></header>' +
+      '<h1 class="seiten-titel">' + NAME + '</h1>' +
       '<form class="formular" id="kb-anmeldung" novalidate>' +
         '<h2 class="abschnitt-titel">' + (neu ? 'Konto anlegen' : 'Anmelden') + '</h2>' +
         feld("kb-a-name", "Name", '<input id="kb-a-name" type="text" maxlength="30" autocomplete="username">') +

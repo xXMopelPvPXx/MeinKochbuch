@@ -97,10 +97,10 @@ python3 -m unittest discover test
 Die Seite liegt dann unter `http://localhost:8090`. Ein Doppelklick auf `index.html` reicht nicht, weil Browser die Module nur über einen Server laden.
 
 - `public/`: alles, was der Browser lädt
-  - `css/`: Gestaltung. `grundlagen.css` enthält Farben und Bausteine und muss zuerst geladen werden.
+  - `css/`: Gestaltung. Die Reihenfolge in `index.html` ist wichtig, spätere Dateien überschreiben frühere.
   - `js/`: ein Modul pro Bereich, `start.js` ist der Einstieg
   - `rezepte/`: eine JSON-Datei pro eingebautem Rezept
-  - `schrift/`: die Schrift Sofia Sans, Lizenz in `OFL.txt`
+  - `schrift/`: die Schriften Instrument Sans und Instrument Serif, Lizenz in `OFL.txt`
 - `server/server.py`: liefert `public/` aus, verwaltet Konten und eigene Rezepte
 - `test/`: prüft den Server
 

@@ -5,13 +5,13 @@ import { app, wurzelEl } from "./dom.js";
 export function uebergang(link, wechseln) {
   var ruhig = wurzelEl.classList.contains("kb-ruhig") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || ruhig) { wechseln(); return; }
-  var bild = link.querySelector(".karte-bild"), rezept = app.querySelector(".rezept");
+  var bild = link.querySelector(".monogramm"), rezept = app.querySelector(".rezept");
   var id = rezept ? rezept.getAttribute("data-id") : null;
   if (bild) bild.classList.add("wandert");
   wurzelEl.classList.add("wechselt");
   document.startViewTransition(function () {
     wechseln();
-    var karte = id && app.querySelector('a.karte[href="#' + id + '"] .karte-bild');
+    var karte = id && app.querySelector('a.karte[href="#' + id + '"] .monogramm');
     if (karte) { karte.classList.add("wandert"); bild = karte; }
   }).finished.finally(function () {
     if (bild) bild.classList.remove("wandert");

@@ -3,7 +3,7 @@ import { NAME, app } from "./dom.js";
 import { eingebautIds } from "./eingebaut.js";
 import { bildOk } from "./foto.js";
 import { datum, dauer, esc, gesamtZeit, gruppen, liste, menge, schritteVon } from "./hilfen.js";
-import { farbenSetzen, katFarbe, tuch } from "./kategorien.js";
+import { farbenSetzen, katFarbe } from "./kategorien.js";
 import { meldung } from "./meldung.js";
 import { persoenlichHtml } from "./notizen.js";
 import { REZEPTE, favoriten, istEigen } from "./rezepte.js";
@@ -49,47 +49,45 @@ export function renderRezept(r, animiert) {
   app.innerHTML =
     '<article class="rezept kat' + (animiert ? ' ansicht-neu' : '') + '" data-id="' + id + '" data-kat="' + katFarbe(r.kategorie) + '">' +
       '<a class="zurueck" href="#">' + ICON.zurueck + 'Alle Rezepte</a>' +
+      (bildOk(r)
+        ? '<figure class="titelbild"><button type="button" class="bild-knopf" data-aktion="bild-gross" aria-label="Foto vergrößern">' +
+          '<img src="' + esc(r.bild) + '" alt="Foto: ' + esc(r.titel) + '"></button></figure>'
+        : '<div class="titelbild leer"><span class="initial" aria-hidden="true">' + esc(String(r.titel).trim().charAt(0).toUpperCase()) + '</span>' +
+          (darfAendern(r) ? knopf('data-aktion="bearbeiten"', ICON.kamera, 'Foto hinzufügen') : '') + '</div>') +
       '<header class="rezept-kopf">' +
-        (bildOk(r)
-          ? '<figure class="titelbild"><button type="button" class="bild-knopf" data-aktion="bild-gross" aria-label="Foto vergrößern">' +
-            '<img src="' + esc(r.bild) + '" alt="Foto: ' + esc(r.titel) + '"></button></figure>'
-          : '<div class="titelbild ' + tuch(id) + '">' +
-            (darfAendern(r) ? knopf('data-aktion="bearbeiten"', ICON.kamera, 'Foto hinzufügen') : '') + '</div>') +
-        '<div class="rezept-vorstellung">' +
-          '<h1 class="rezept-titel" id="kb-h1" tabindex="-1">' + esc(r.titel) + '</h1>' +
-          '<p class="marken">' + (r.kategorie ? '<span class="tag">' + esc(r.kategorie) + '</span>' : '') + tagsHtml(r) + '</p>' +
-          (r.beschreibung ? '<p class="rezept-lead">' + esc(r.beschreibung) + '</p>' : '') +
-          (fakten.length ? '<dl class="fakten">' + fakten.map(function (f) {
-            return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>';
-          }).join("") + '</dl>' : '') +
-          '<div class="werkzeuge">' +
-            (hatSchritte ? knopf('data-aktion="koch-start"', ICON.pfanne, 'Jetzt kochen', ' haupt') : '') +
-            knopf('data-aktion="einkauf-dazu"', ICON.korb, 'Auf die Einkaufsliste') +
-            knopf('data-aktion="favorit" aria-pressed="' + !!favoriten[id] + '"', ICON.herz, favoriten[id] ? 'Favorit' : 'Als Favorit merken') +
-            knopf('data-aktion="teilen" aria-expanded="false"', ICON.teilen, 'Teilen') +
-            knopf('data-aktion="mehr" aria-expanded="false"', ICON.mehr, 'Mehr') +
-          '</div>' +
-          '<div class="werkzeuge mehr-feld" id="kb-mehr-feld" hidden>' +
-            (darfAendern(r) ? knopf('data-aktion="bearbeiten"', ICON.stift, 'Bearbeiten') : '') +
-            knopf('data-aktion="rezept-kopie"', ICON.kopieren, 'Als Kopie anlegen') +
-            ("wakeLock" in navigator ? knopf('id="kb-wach" aria-pressed="false"', ICON.bildschirm, 'Bildschirm anlassen') : '') +
-            knopf('id="kb-reset"', ICON.zuruecksetzen, 'Haken zurücksetzen') +
-            (istEigen(r) && darfAendern(r) ? knopf('data-aktion="loeschen"', ICON.muell, eingebautIds[id] ? 'Original wiederherstellen' : 'Löschen') : '') +
-          '</div>' +
-          '<div class="teilen-feld" id="kb-teilen" hidden>' +
-            '<div class="werkzeuge">' +
-              (navigator.share ? knopf('data-aktion="teilen-menue"', ICON.teilen, 'Über das Gerät teilen') : '') +
-              knopf('data-aktion="teilen-link"', ICON.pfeil, 'Link kopieren') +
-              knopf('id="kb-kopieren"', ICON.kopieren, 'Text kopieren') +
-              knopf('data-aktion="teilen-datei"', ICON.sichern, 'Als Rezeptdatei speichern') +
-              knopf('data-aktion="drucken"', ICON.drucker, 'Drucken') +
-            '</div>' +
-            '<p class="feld-hinweis">Der Link funktioniert für alle, die hier ein Konto haben. Für andere kopierst du den Text. Eine Rezeptdatei lässt sich in einem anderen Kochbuch über „Rezepte einspielen“ übernehmen.</p>' +
-          '</div>' +
-          '<p class="status" id="kb-status" role="status" aria-live="polite"></p>' +
-          '<textarea class="kopie" id="kb-kopie" readonly hidden aria-label="Rezepttext zum Kopieren"></textarea>' +
-          (hinweise.length ? '<ul class="hinweise">' + hinweise.join("") + '</ul>' : '') +
+        (r.kategorie ? '<span class="kategorie">' + esc(r.kategorie) + '</span>' : '') + tagsHtml(r) +
+        '<h1 class="rezept-titel" id="kb-h1" tabindex="-1">' + esc(r.titel) + '</h1>' +
+        (r.beschreibung ? '<p class="rezept-lead">' + esc(r.beschreibung) + '</p>' : '') +
+        (fakten.length ? '<dl class="fakten">' + fakten.map(function (f) {
+          return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>';
+        }).join("") + '</dl>' : '') +
+        (hinweise.length ? '<ul class="hinweise">' + hinweise.join("") + '</ul>' : '') +
+        '<div class="werkzeuge">' +
+          (hatSchritte ? knopf('data-aktion="koch-start"', ICON.pfanne, 'Kochmodus', ' haupt') : '') +
+          knopf('data-aktion="einkauf-dazu"', ICON.korb, 'Auf die Einkaufsliste') +
+          knopf('data-aktion="favorit" aria-pressed="' + !!favoriten[id] + '"', ICON.herz, favoriten[id] ? 'Favorit' : 'Als Favorit merken') +
+          knopf('data-aktion="teilen" aria-expanded="false"', ICON.teilen, 'Teilen') +
+          knopf('data-aktion="mehr" aria-expanded="false"', ICON.mehr, 'Mehr') +
         '</div>' +
+        '<div class="werkzeuge mehr-feld" id="kb-mehr-feld" hidden>' +
+          (darfAendern(r) ? knopf('data-aktion="bearbeiten"', ICON.stift, 'Bearbeiten') : '') +
+          knopf('data-aktion="rezept-kopie"', ICON.kopieren, 'Als Kopie anlegen') +
+          ("wakeLock" in navigator ? knopf('id="kb-wach" aria-pressed="false"', ICON.bildschirm, 'Bildschirm anlassen') : '') +
+          knopf('id="kb-reset"', ICON.zuruecksetzen, 'Haken zurücksetzen') +
+          (istEigen(r) && darfAendern(r) ? knopf('data-aktion="loeschen"', ICON.muell, eingebautIds[id] ? 'Original wiederherstellen' : 'Löschen') : '') +
+        '</div>' +
+        '<div class="teilen-feld" id="kb-teilen" hidden>' +
+          '<div class="werkzeuge">' +
+            (navigator.share ? knopf('data-aktion="teilen-menue"', ICON.teilen, 'Über das Gerät teilen') : '') +
+            knopf('data-aktion="teilen-link"', ICON.pfeil, 'Link kopieren') +
+            knopf('id="kb-kopieren"', ICON.kopieren, 'Text kopieren') +
+            knopf('data-aktion="teilen-datei"', ICON.sichern, 'Als Rezeptdatei speichern') +
+            knopf('data-aktion="drucken"', ICON.drucker, 'Drucken') +
+          '</div>' +
+          '<p class="feld-hinweis">Der Link funktioniert für alle, die hier ein Konto haben. Für andere kopierst du den Text. Eine Rezeptdatei lässt sich in einem anderen Kochbuch über „Rezepte einspielen“ übernehmen.</p>' +
+        '</div>' +
+        '<p class="status" id="kb-status" role="status" aria-live="polite"></p>' +
+        '<textarea class="kopie" id="kb-kopie" readonly hidden aria-label="Rezepttext zum Kopieren"></textarea>' +
       '</header>' +
       '<div class="rezept-grid">' +
         '<section class="zutaten-box" aria-labelledby="kb-zt">' +

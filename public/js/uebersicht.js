@@ -3,7 +3,7 @@ import { ladefehler } from "./eingebaut.js";
 import { offeneZahl } from "./einkaufsliste.js";
 import { bildOk } from "./foto.js";
 import { alleZutaten, datum, dauer, esc, gesamtZeit, norm } from "./hilfen.js";
-import { KATEGORIEN, farbenSetzen, katFarbe, katVergleich, tuch } from "./kategorien.js";
+import { KATEGORIEN, farbenSetzen, katFarbe, katVergleich } from "./kategorien.js";
 import { persoenlich } from "./notizen.js";
 import { tagsHtml } from "./rezept.js";
 import { REZEPTE, eigene, favoriten, istEigen } from "./rezepte.js";
@@ -23,20 +23,21 @@ export function renderUebersicht(animiert) {
   var letzte = REZEPTE.map(function (r) { return r.hinzugefuegt || ""; }).sort().pop();
   app.innerHTML =
     '<div class="uebersicht' + (animiert ? ' ansicht-neu' : '') + '">' +
-      '<header class="schild">' +
+      '<header>' +
         '<h1 class="seiten-titel" id="kb-h1" tabindex="-1">' + NAME + '</h1>' +
         '<p class="stand">' + anzahl + (anzahl === 1 ? " Rezept" : " Rezepte") +
-          (letzte ? ", zuletzt ergänzt am " + datum(letzte) : "") + '</p>' +
+          (letzte ? " · zuletzt ergänzt am " + datum(letzte) : "") + '</p>' +
       '</header>' +
       '<div class="aktionen">' +
         '<button type="button" class="knopf haupt" data-aktion="neu">' + ICON.plus + '<span>Neues Rezept</span></button>' +
         '<button type="button" class="knopf" data-aktion="einkaufsliste">' + ICON.korb + '<span>Einkaufsliste</span>' +
           (offeneZahl() ? '<span class="zahl">' + offeneZahl() + '</span>' : '') + '</button>' +
         (REZEPTE.length > 1 ? '<button type="button" class="knopf" data-aktion="zufall">' + ICON.wuerfel + '<span>Zufallsrezept</span></button>' : '') +
+
       '</div>' +
       '<div class="suche">' +
         '<label class="sr" for="kb-suche">Rezepte durchsuchen</label>' + ICON.suche +
-        '<input id="kb-suche" type="search" placeholder="Rezept oder Zutaten suchen" autocomplete="off" spellcheck="false" value="' + esc(zustand.suche) + '">' +
+        '<input id="kb-suche" type="search" placeholder="Rezept oder Zutaten suchen, z. B. eier mehl" autocomplete="off" spellcheck="false" value="' + esc(zustand.suche) + '">' +
       '</div>' +
       '<div class="filter" id="kb-filter"></div>' +
       '<div id="kb-liste"></div>' +
@@ -112,15 +113,16 @@ function karte(r) {
   if (st) meta += '<span class="fav-marke">' + ICON.sternKlein + st + ' von 5</span>';
   if (r.besitzerName && r.besitzer !== konto.schluessel) meta += '<span>von ' + esc(r.besitzerName) + '</span>';
   if (r.privat) meta += '<span>privat</span>';
+  var initial = String(r.titel).trim().charAt(0).toUpperCase();
   return '<li><a class="karte kat" data-kat="' + katFarbe(r.kategorie) + '" href="#' + r.id + '">' +
-    (bildOk(r) ? '<span class="karte-bild"><img src="' + esc(r.bild) + '" alt="" loading="lazy"></span>'
-               : '<span class="karte-bild ' + tuch(r.id) + '" aria-hidden="true"></span>') +
-    '<span class="karte-inhalt">' +
-      '<h3 class="karte-titel">' + esc(r.titel) + '</h3>' +
-      (r.beschreibung ? '<span class="karte-text">' + esc(r.beschreibung) + '</span>' : '') +
-      '<span class="marken">' + (r.kategorie ? '<span class="tag">' + esc(r.kategorie) + '</span>' : '') + tagsHtml(r) + '</span>' +
-      (meta ? '<span class="karte-meta">' + meta + '</span>' : '') +
-    '</span>' +
+    (bildOk(r) ? '<span class="monogramm bild"><img src="' + esc(r.bild) + '" alt="" loading="lazy"></span>'
+               : '<span class="monogramm" aria-hidden="true">' + esc(initial) + '</span>') +
+    '<div class="karte-inhalt">' +
+      '<h3 class="karte-titel">' + esc(r.titel) + (r.kategorie ? ' <span class="tag">' + esc(r.kategorie) + '</span>' : '') + tagsHtml(r) + '</h3>' +
+      (r.beschreibung ? '<p class="karte-text">' + esc(r.beschreibung) + '</p>' : '') +
+      (meta ? '<p class="karte-meta">' + meta + '</p>' : '') +
+    '</div>' +
+    '<span class="karte-pfeil" aria-hidden="true">' + ICON.pfeil + '</span>' +
   '</a></li>';
 }
 
