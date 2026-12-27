@@ -9,7 +9,7 @@ export default defineConfig({
     assets: { runWorkerFirst: ["/api/*"] },
     observability: { enabled: true, logs: { enabled: true }, traces: { enabled: true, headSamplingRate: 0.05 } },
     env: {
-      DB: bindings.d1({ name: "kochbuch" }),
+      DB: bindings.d1({ name: "kochbuch", jurisdiction: "eu" }),
       FAMILIENCODE: bindings.secret()
     }
   }

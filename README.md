@@ -62,7 +62,7 @@ Braucht Node.js ab Version 22.19 und ein kostenloses Cloudflare-Konto.
    npm run deploy -- --secrets-file .env
    ```
 
-   Die Datenbank `kochbuch` entsteht beim ersten Hochladen, die Tabellen beim ersten Aufruf.
+   Die Datenbank `kochbuch` entsteht beim ersten Hochladen in der EU, die Tabellen beim ersten Aufruf.
 
 Für spätere Änderungen an der Seite reicht `npm run deploy`. Konten und Rezepte bleiben dabei erhalten.
 
